@@ -161,4 +161,8 @@ npm run dev
 When requesting future modifications or new features in a new chat:
 1. Upload this **`README.md`** file so the assistant understands all routes, schemas, and folder paths.
 2. Paste or upload the specific target file (e.g., `AdminDashboard.jsx` or `userRoutes.js`) along with your requested change.
+<<<<<<< HEAD
+=======
+
+>>>>>>> 0f31dcba8331dd5e27d9b909a64b366f802b8741
 
