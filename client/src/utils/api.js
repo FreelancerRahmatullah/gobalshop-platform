@@ -1,23 +1,25 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
 });
 
-// প্রতিটি রিকোয়েস্টের সাথে টোকেন পাঠানো
+
+// শুধুমাত্র বর্তমান ট্যাবের sessionStorage থেকে টোকেন নেওয়া হবে
 API.interceptors.request.use((req) => {
-  const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
+  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || 'null');
   if (userInfo?.token) {
     req.headers.Authorization = `Bearer ${userInfo.token}`;
   }
   return req;
 });
 
-// অন্য ব্রাউজারে লগইন হলে সাথে সাথে এই ব্রাউজারটি অটো-লগআউট হয়ে যাবে
+// সেশন এক্সপায়ার বা অন্য ডিভাইসে লগইন হলে অটো-লগআউট
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && error.response?.data?.code === 'SESSION_EXPIRED') {
+      sessionStorage.removeItem('userInfo');
       localStorage.removeItem('userInfo');
       alert(error.response.data.message);
       window.location.href = '/login';

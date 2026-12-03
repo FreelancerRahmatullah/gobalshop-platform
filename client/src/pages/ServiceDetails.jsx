@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Clock, RefreshCw, CreditCard, ShieldCheck, Loa
 import { SERVICES_DATA } from '../data/servicesData';
 import { AppContext } from '../context/AppContext';
 import API from '../utils/api';
+import useSeo from '../utils/useSeo';
 
 export default function ServiceDetails() {
   const { id } = useParams();
@@ -17,6 +18,13 @@ export default function ServiceDetails() {
   const dbService = products.find(
     (p) => p.productType === 'Service' && service && p.title.toLowerCase().includes(service.title.split(' ')[0].toLowerCase())
   );
+
+  // সঠিক ভেরিয়েবল (dbService এবং service) দিয়ে ডাইনামিক SEO সেট করা হলো
+  useSeo({
+    title: dbService?.title || service?.title || 'Service Details',
+    description: (dbService?.description || service?.fullOverview || 'Professional engineering service from GobalShop.com').slice(0, 155),
+    canonicalPath: `/services/${id}`
+  });
 
   if (!service) {
     return (
@@ -174,11 +182,13 @@ export default function ServiceDetails() {
       </div>
 
       {/* Trust Guarantee Footer */}
-      <div className="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-6 flex items-center space-x-3">
-        <ShieldCheck className="w-8 h-8 text-primary shrink-0" />
-        <div>
-          <h4 className="font-bold text-slate-900 text-sm">Secured by SSLCommerz International Gateway</h4>
-          <p className="text-xs text-slate-600">Instant checkout via Visa, Mastercard, American Express & global cards with 256-bit SSL encryption.</p>
+      <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center space-x-3">
+          <ShieldCheck className="w-8 h-8 text-primary shrink-0" />
+          <div>
+            <h4 className="font-bold text-slate-900 text-sm">100% Source Code & Milestone Protection</h4>
+            <p className="text-xs text-slate-600">Full ownership handover upon completion with dedicated engineering support.</p>
+          </div>
         </div>
       </div>
     </div>

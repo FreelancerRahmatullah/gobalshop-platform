@@ -1,20 +1,44 @@
 import React, { createContext, useState, useEffect } from 'react';
 import API from '../utils/api';
+import ToastNotification from '../components/ToastNotification';
 
 export const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('userInfo') || 'null');
+    } catch {
+      return null;
+    }
+  });
+
   const [products, setProducts] = useState([]);
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('cartItems') || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [orders, setOrders] = useState([]);
+  const [toast, setToast] = useState(null);
+
+  // গ্লোবাল প্রফেশনাল টোস্ট নোটিফিকেশন ফাংশন
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast(null);
+    }, 4000);
+  };
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('userInfo');
-    if (storedUser) setUser(JSON.parse(storedUser));
-
-    const storedCart = localStorage.getItem('cartItems');
-    if (storedCart) setCartItems(JSON.parse(storedCart));
+    if (localStorage.getItem('userInfo')) {
+      localStorage.removeItem('userInfo');
+    }
+    if (localStorage.getItem('cartItems')) {
+      localStorage.removeItem('cartItems');
+    }
 
     fetchProducts();
   }, []);
@@ -29,7 +53,7 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  // অ্যাডমিনের জন্য সব অর্ডার নিয়ে আসা (এই ফাংশনটি মিসিং ছিল)
+  // অ্যাডমিনের জন্য সব অর্ডার নিয়ে আসা
   const fetchOrders = async () => {
     try {
       const { data } = await API.get('/payments/orders');
@@ -51,11 +75,11 @@ export const AppProvider = ({ children }) => {
       } else {
         newItems = [...prevItems, { ...product, qty: 1 }];
       }
-      localStorage.setItem('cartItems', JSON.stringify(newItems));
+      sessionStorage.setItem('cartItems', JSON.stringify(newItems));
       return newItems;
     });
+    showToast(`"${product.title}" added to your cart!`, 'success');
   };
-
 
   // কার্টে পণ্যের সংখ্যা কমানো বা বাড়ানো
   const updateCartQty = (id, amount) => {
@@ -67,22 +91,33 @@ export const AppProvider = ({ children }) => {
         }
         return item;
       });
-      localStorage.setItem('cartItems', JSON.stringify(newItems));
+      sessionStorage.setItem('cartItems', JSON.stringify(newItems));
       return newItems;
     });
   };
 
   // কার্ট থেকে রিমুভ করা
   const removeFromCart = (id) => {
-    const newItems = cartItems.filter((x) => x._id !== id);
-    setCartItems(newItems);
-    localStorage.setItem('cartItems', JSON.stringify(newItems));
+    setCartItems((prevItems) => {
+      const newItems = prevItems.filter((x) => x._id !== id);
+      sessionStorage.setItem('cartItems', JSON.stringify(newItems));
+      return newItems;
+    });
+    showToast('Item removed from cart.', 'error');
   };
 
+  // অর্ডার বা পেমেন্ট সফল হলে পুরো কার্ট খালি করার ফাংশন
+  const clearCart = () => {
+    sessionStorage.removeItem('cartItems');
+    localStorage.removeItem('cartItems');
+    setCartItems([]);
+  };
 
   // লগআউট ও কার্ট ক্লিয়ার করা
   const logout = () => {
+    sessionStorage.removeItem('userInfo');
     localStorage.removeItem('userInfo');
+    sessionStorage.removeItem('cartItems');
     localStorage.removeItem('cartItems');
     setUser(null);
     setCartItems([]);
@@ -100,11 +135,14 @@ export const AppProvider = ({ children }) => {
         addToCart,
         updateCartQty,
         removeFromCart,
+        clearCart,
         orders,
         fetchOrders,
         logout,
+        showToast,
       }}
     >
+      <ToastNotification toast={toast} onClose={() => setToast(null)} />
       {children}
     </AppContext.Provider>
   );

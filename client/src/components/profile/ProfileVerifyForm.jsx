@@ -1,78 +1,66 @@
-import React, { useState, useEffect } from "react";
-import { UserCheck } from "lucide-react";
-import CountrySelect from "./CountrySelect";
-import DocumentPhotoCapture from "./DocumentPhotoCapture";
-import WhatsAppVerifyInput from "./WhatsAppVerifyInput";
-import TelegramVerifyInput from "./TelegramVerifyInput";
+import React from 'react';
+import { ShieldCheck, AlertTriangle, Phone, Send } from 'lucide-react';
+import DocumentPhotoCapture from './DocumentPhotoCapture';
+import CountrySelect from './CountrySelect';
+import VerifiedStatusCard from './VerifiedStatusCard';
 
 export default function ProfileVerifyForm({
   profile,
   setProfile,
-  onSubmit,
-  submitting,
+  handleFormSubmit,
+  saving,
+  locked,
 }) {
-  const locked = profile.isProfileLocked && profile.kycStatus !== "rejected";
-  const docType = profile.documentType || "NID";
-  const [isWaVerified, setIsWaVerified] = useState(locked);
-  const [isTgVerified, setIsTgVerified] = useState(locked);
+  // প্রোফাইল লক বা ভেরিফাইড হয়ে গেলে আর ফর্ম ও বাটন না দেখিয়ে প্রফেশনাল স্ট্যাটাস কার্ড দেখাবে
+  if (locked || profile.kycStatus === 'verified' || profile.kycStatus === 'pending') {
+    return <VerifiedStatusCard profile={profile} />;
+  }
 
-  // ইনফিনিট লুপ এড়াতে useEffect ব্যবহার করা হয়েছে
-  useEffect(() => {
-    if (profile.kycStatus === "rejected") {
-      setIsWaVerified(false);
-      setIsTgVerified(false);
-    } else if (locked) {
-      setIsWaVerified(true);
-      setIsTgVerified(true);
-    }
-  }, [profile.kycStatus, locked]);
+  const docType = profile.documentType || 'NID';
+  const isRejected = profile.kycStatus === 'rejected';
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-
-    if (!isWaVerified && !locked) {
-      return alert(
-        "⚠️ Please verify your WhatsApp number via Click-to-Chat before submitting!"
-      );
-    }
-
-    if (!isTgVerified && !locked) {
-      return alert(
-        "⚠️ Warning: Please verify your Telegram username before submitting!"
-      );
-    }
-
-    if (!profile.nidImage) {
-      return alert(
-        `⚠️ Please upload or capture the Front Side photo of your ${docType}!`
-      );
-    }
-
-    if (docType !== "Passport" && !profile.nidBackImage) {
-      return alert(
-        `⚠️ Please upload or capture the Back Side photo of your ${docType}!`
-      );
-    }
-
-    onSubmit(e);
+  const docLabels = {
+    NID: { number: 'NID Number', front: 'NID - Front Side (Required)', back: 'NID - Back Side (Required)' },
+    Passport: { number: 'Passport Number', front: 'Passport - Bio Page (Required)', back: 'Passport - Address/Back Page (Optional)' },
+    'Driving Licence': { number: 'Licence Number', front: 'Driving Licence - Front Side (Required)', back: 'Driving Licence - Back Side (Required)' },
   };
+
   return (
-    <form onSubmit={handleFormSubmit} className="space-y-5">
-      <div>
-        <label className="text-[11px] font-bold text-slate-500 uppercase block mb-2">
-          Select Verification Document Type
+    <form onSubmit={handleFormSubmit} className="space-y-6">
+      {isRejected && (
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start space-x-3 text-xs text-red-900">
+          <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <strong className="block text-sm text-red-800">
+              Verification Rejected by Admin
+            </strong>
+            <p className="font-semibold text-red-700 bg-white/80 px-3 py-2 rounded-xl border border-red-200/80">
+              Reason: {profile.kycRejectionReason || 'Document photo was unclear or information did not match.'}
+            </p>
+            <p className="text-[11px] text-red-600">
+              Please correct the issue above and re-submit your clear ID photos.
+            </p>
+          </div>
+        </div>
+      )}
+
+
+
+      {/* ডকুমেন্ট টাইপ সিলেক্টর */}
+      <div className="space-y-2">
+        <label className="text-[11px] font-bold text-slate-500 uppercase block">
+          Step 1: Select Verification Document Type
         </label>
-        <div className="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl">
-          {["NID", "Passport", "Driving Licence"].map((type) => (
+        <div className="grid grid-cols-3 gap-3">
+          {['NID', 'Passport', 'Driving Licence'].map((type) => (
             <button
               key={type}
               type="button"
-              disabled={locked}
-              onClick={() => setProfile({ ...profile, documentType: type })}
-              className={`py-2.5 px-2 text-xs font-black rounded-xl transition-all cursor-pointer disabled:cursor-not-allowed ${
+              onClick={() => setProfile((prev) => ({ ...prev, documentType: type }))}
+              className={`py-3 px-3 rounded-xl text-xs font-black border transition-all cursor-pointer ${
                 docType === type
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-primary'
               }`}
             >
               {type}
@@ -81,78 +69,80 @@ export default function ProfileVerifyForm({
         </div>
       </div>
 
+      {/* নাম ও ইমেইল */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
-            Full Legal Name (As per {docType})
+            Full Legal Name (As Per {docType})
           </label>
           <input
             type="text"
             required
-            disabled={locked}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold disabled:opacity-70"
-            value={profile.name || ""}
-            onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-900 focus:outline-hidden focus:border-primary"
+            value={profile.name || ''}
+            onChange={(e) => setProfile((prev) => ({ ...prev, name: e.target.value }))}
           />
         </div>
 
         <div>
           <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
-            Email Address
+            Verified Email Address
           </label>
           <input
             type="email"
-            required
-            disabled={locked}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold disabled:opacity-70"
-            value={profile.email || ""}
-            onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+            disabled
+            className="w-full bg-slate-100 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-500"
+            value={profile.email || ''}
           />
         </div>
       </div>
 
+      {/* WhatsApp ও Telegram কন্টাক্ট */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <WhatsAppVerifyInput
-          phone={profile.phone || ""}
-          setPhone={(val) => setProfile((prev) => ({ ...prev, phone: val }))}
-          setWaCode={(code) =>
-            setProfile((prev) => ({ ...prev, waReverseCode: code }))
-          }
-          isWaVerified={isWaVerified}
-          setIsWaVerified={setIsWaVerified}
-          locked={locked}
-        />
-        <TelegramVerifyInput
-          telegram={profile.telegram || ""}
-          setTelegram={(val) =>
-            setProfile((prev) => ({ ...prev, telegram: val }))
-          }
-          setTgCode={(code) =>
-            setProfile((prev) => ({ ...prev, tgReverseCode: code }))
-          }
-          isTgVerified={isTgVerified}
-          setIsTgVerified={setIsTgVerified}
-          locked={locked}
-        />
+        <div>
+          <label className="text-[11px] font-bold text-slate-500 uppercase flex items-center mb-1">
+            <Phone className="w-3 h-3 text-emerald-600 mr-1" /> Mobile / WhatsApp Number
+          </label>
+          <input
+            type="tel"
+            required
+            placeholder="+88017XXXXXXXX"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-900 focus:outline-hidden focus:border-primary"
+            value={profile.phone || ''}
+            onChange={(e) => setProfile((prev) => ({ ...prev, phone: e.target.value }))}
+          />
+        </div>
 
-        <div className="sm:col-span-2">
-          <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
-            Full Street Address
+        <div>
+          <label className="text-[11px] font-bold text-slate-500 uppercase flex items-center mb-1">
+            <Send className="w-3 h-3 text-sky-600 mr-1" /> Telegram Username (Optional)
           </label>
           <input
             type="text"
-            required
-            disabled={locked}
-            placeholder="House, Road, Area / City"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold disabled:opacity-70"
-            value={profile.address || ""}
-            onChange={(e) =>
-              setProfile({ ...profile, address: e.target.value })
-            }
+            placeholder="@username"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-900 focus:outline-hidden focus:border-primary"
+            value={profile.telegram || ''}
+            onChange={(e) => setProfile((prev) => ({ ...prev, telegram: e.target.value }))}
           />
         </div>
       </div>
 
+      {/* ঠিকানা */}
+      <div>
+        <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
+          Full Street Address
+        </label>
+        <input
+          type="text"
+          required
+          placeholder="House/Village, Road, Thana, District"
+          className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-900 focus:outline-hidden focus:border-primary"
+          value={profile.address || ''}
+          onChange={(e) => setProfile((prev) => ({ ...prev, address: e.target.value }))}
+        />
+      </div>
+
+      {/* জিপ কোড, দেশ ও ডকুমেন্ট নম্বর */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
@@ -161,81 +151,53 @@ export default function ProfileVerifyForm({
           <input
             type="text"
             required
-            disabled={locked}
-            placeholder="e.g. 6320"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold disabled:opacity-70"
-            value={profile.zipCode || ""}
-            onChange={(e) =>
-              setProfile({ ...profile, zipCode: e.target.value })
-            }
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-900 focus:outline-hidden focus:border-primary"
+            value={profile.zipCode || ''}
+            onChange={(e) => setProfile((prev) => ({ ...prev, zipCode: e.target.value }))}
           />
         </div>
 
-        <div>
-          <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
-            Country
-          </label>
-          <CountrySelect
-            value={profile.country || ""}
-            disabled={locked}
-            onChange={(selected) =>
-              setProfile({ ...profile, country: selected })
-            }
-          />
-        </div>
+        <CountrySelect
+          value={profile.country || 'Bangladesh'}
+          onChange={(val) => setProfile((prev) => ({ ...prev, country: val }))}
+        />
 
         <div>
           <label className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
-            {docType} Number
+            {docLabels[docType].number}
           </label>
           <input
             type="text"
             required
-            disabled={locked}
-            placeholder={`Enter ${docType} No.`}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-mono font-bold disabled:opacity-70"
-            value={profile.nidNumber || ""}
-            onChange={(e) =>
-              setProfile({ ...profile, nidNumber: e.target.value })
-            }
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-mono font-bold text-slate-900 uppercase focus:outline-hidden focus:border-primary"
+            value={profile.nidNumber || ''}
+            onChange={(e) => setProfile((prev) => ({ ...prev, nidNumber: e.target.value }))}
           />
         </div>
       </div>
 
+      {/* ডকুমেন্ট ছবি আপলোড */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <DocumentPhotoCapture
-          label={`${docType} — Front Side (Required)`}
+          label={docLabels[docType].front}
           image={profile.nidImage}
-          locked={locked}
-          onImageChange={(img) => setProfile({ ...profile, nidImage: img })}
+          onChange={(img) => setProfile((prev) => ({ ...prev, nidImage: img }))}
         />
-
         <DocumentPhotoCapture
-          label={
-            docType === "Passport"
-              ? "Passport Info Page (Optional)"
-              : `${docType} — Back Side (Required)`
-          }
+          label={docLabels[docType].back}
           image={profile.nidBackImage}
-          locked={locked}
-          onImageChange={(img) => setProfile({ ...profile, nidBackImage: img })}
+          onChange={(img) => setProfile((prev) => ({ ...prev, nidBackImage: img }))}
         />
       </div>
 
-      {!locked && (
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full btn-primary py-3.5 text-xs font-black uppercase tracking-wider shadow-md flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
-        >
-          <UserCheck className="w-4 h-4" />
-          <span>
-            {submitting
-              ? "Submitting Verification..."
-              : `Submit ${docType} & Lock Profile`}
-          </span>
-        </button>
-      )}
+      <button
+        type="submit"
+        disabled={saving}
+        className="w-full btn-primary py-4 text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-2 cursor-pointer"
+      >
+        <ShieldCheck className="w-4 h-4" />
+        <span>{saving ? 'Submitting Verification...' : 'Submit Identity for Admin Approval'}</span>
+      </button>
     </form>
   );
 }

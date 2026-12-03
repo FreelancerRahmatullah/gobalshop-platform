@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ShieldCheck, FileText, RefreshCw, Lock, ArrowLeft, CheckCircle2, MessageSquare } from 'lucide-react';
 import { LEGAL_DOCUMENTS } from '../data/legalData';
+import useSeo from '../utils/useSeo';
 
 const ICONS = {
   terms: FileText,
@@ -11,6 +12,7 @@ const ICONS = {
 };
 
 export default function LegalPage() {
+  
   const { type } = useParams();
   const activeKey = LEGAL_DOCUMENTS[type] ? type : 'terms';
   const doc = LEGAL_DOCUMENTS[activeKey];
@@ -20,6 +22,12 @@ export default function LegalPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [type]);
+
+useSeo({
+  title: 'Legal, Terms & Compliance Policy',
+  description: 'Official Terms of Service, Privacy Policy, Refund & SLA Matrix, and AML Policy of GobalShop.com.',
+  canonicalPath: window.location.pathname,
+});
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">

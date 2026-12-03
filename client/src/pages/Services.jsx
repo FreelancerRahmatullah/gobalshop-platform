@@ -9,8 +9,16 @@ import {
 import { Link } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
 import { DEFAULT_SERVICE_ITEMS } from "../data/defaultServices";
+import useSeo from "../utils/useSeo";
 
 export default function Services() {
+useSeo({
+  title: 'Engineering & Development Services',
+  description: 'Explore our full-stack web development, mobile app engineering, 24/7 website care, and technical SEO packages.',
+  keywords: 'Web Development Packages, App Development Agency, Technical SEO Services',
+  canonicalPath: '/services'
+});
+
   const { products } = useContext(AppContext);
   const banners = JSON.parse(localStorage.getItem("siteBanners") || "{}");
 

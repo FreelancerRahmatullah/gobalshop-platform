@@ -4,6 +4,7 @@ import { ArrowLeft, Download, ShieldCheck, CheckCircle2, ShoppingCart, CreditCar
 import { AppContext } from '../context/AppContext';
 import { DEFAULT_DIGITAL_ITEMS } from '../data/digitalData';
 import ProductReviews from '../components/ProductReviews';
+import useSeo from '../utils/useSeo';
 
 const FALLBACK_IMG = 'https://pexels.com';
 
@@ -14,7 +15,12 @@ export default function DigitalProductDetails() {
 
   // ডাটাবেস অথবা ডিফল্ট লিস্ট থেকে প্রোডাক্টটি খুঁজে বের করা হচ্ছে
   const item = products.find((p) => p._id === id) || DEFAULT_DIGITAL_ITEMS.find((p) => p._id === id);
-
+useSeo({
+  title: product?.title || 'Commercial Digital Asset & Source Code',
+  description: (product?.description || 'Instant-download production-ready source code and UI kit from GobalShop.com').slice(0, 155),
+  keywords: `${product?.title || 'Digital Asset'}, ${product?.category || 'Source Code'}, GobalShop`,
+  canonicalPath: `/digital-products/${id}`
+});
   if (!item) {
     return (
       <div className="text-center py-24 space-y-4">

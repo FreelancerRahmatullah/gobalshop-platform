@@ -1,30 +1,27 @@
-# 🌐 GobalShop.com — Enterprise Web, App & Digital Asset Platform
+# 🌐 GobalShop.com — Enterprise Web, App & Digital Asset Studio
 
-## 1. Platform Summary
-**GobalShop.com** is a modern, all-in-one digital agency and commercial software marketplace. It allows businesses and global buyers to purchase ready-to-launch digital assets (Source Codes, UI/UX Kits) or hire custom engineering services (MERN Web Apps, iOS/Android Apps, 24/7 Server Care, and Technical SEO) with automated multi-currency payments and strict identity security.
-
----
-
-## 2. Core Business Benefits & Features
-
-### 🛡️ Enterprise-Grade Security & Fraud Prevention
-- **Verified User Onboarding:** Supports 1-click **Google (Gmail) Sign-In** alongside **6-Digit Gmail OTP Verification** and strong password enforcement—eliminating fake accounts.
-- **Single-Device Session Lock:** Automatically logs out previous sessions if an account is accessed from another browser or device.
-- **Multi-Document KYC & Reverse OTP:** Customers verify their identity using **NID, Passport, or Driving Licence** (Front & Back upload or live camera capture) paired with **WhatsApp & Telegram Reverse OTP** verification before approval.
-
-### 💳 Global Multi-Currency Checkout
-- **Local & International Payments:** Seamless **SSLCommerz** integration supporting Visa, Mastercard, Amex, Mobile Banking, and live currency conversion across **USD ($), EUR (€), GBP (£), CAD (C$), AUD (A$), and BDT (৳)**.
-- **Transparent Order Lifecycle:**
-  - Customers can cancel orders only while `Pending`. Once `Processing` begins, the order is protected.
-  - Automated **PDF Invoice Generation** and **Verified Buyer Reviews** unlock automatically upon `Delivered` status.
-
-### 🎛️ No-Code Admin Command Center
-- **Full Content Control:** Update homepage metrics, hero banners, and 8 independent section backgrounds directly from the dashboard without touching code.
-- **Catalog & Order Management:** Add, edit, or remove services and digital products individually; search orders instantly by Order ID, Product, or Customer; and download official PDF invoices.
-- **KYC & Review Moderation:** Inspect customer ID documents in full-screen view, verify WhatsApp/Telegram codes, and approve/reject accounts with one click.
+## 1. Platform Overview
+**GobalShop.com** is a modern, full-stack digital engineering agency and commercial software marketplace designed with an **International Light Enterprise UI**. It enables global businesses and buyers to purchase production-ready digital assets (Commercial Source Codes, SaaS Starter Kits, UI/UX Kits) or hire custom engineering teams (MERN Web Apps, iOS/Android Mobile Apps, 24/7 Server Care, and Technical SEO) with multi-currency checkout, real-time support, and enterprise-grade security.
 
 ---
 
-## 3. Technology & Performance Highlights
-- **Architecture:** Scalable MERN Stack (MongoDB, Express.js, React.js, Node.js) with Tailwind CSS.
-- **Performance & Compliance:** Fast single-page navigation, 90+ PageSpeed-ready architecture, and built-in **Terms of Service, Privacy Policy, Refund & SLA Matrix, and AML Compliance** pages.
+## 2. Core Business & Enterprise Capabilities
+
+### 🎨 International UI/UX & Direct Communication
+- **Clean Enterprise Design:** Modern light-slate SaaS interface with clear role indicators (`Owner`, `Admin`, `Customer`), animated toast notifications, and 100% mobile/tablet/desktop responsiveness.
+- **1-Click Official Support Channels:** Integrated direct **WhatsApp (`+880 1774-060159`)** and **Telegram (`@rahmat597306`)** quick-connect links alongside a real-time in-app **Live Helpline** with 24-hour audit archiving and smart sentiment ratings.
+
+### 🛡️ Bank-Grade Security & Streamlined KYC
+- **Application-Level Firewall:** Protects against brute-force attacks, API spam, and malicious injections.
+- **Verified Onboarding & Recovery:** Supports 1-click **Google (Gmail) Sign-In**, **6-Digit Gmail OTP Registration**, **OTP Password Recovery**, and single-device session enforcement.
+- **1-Step KYC & Transparent Feedback:** Supports **NID, Passport, or Driving Licence** verification with masked identity certificates, full-screen admin document zoom, and clear rejection reason feedback.
+
+### 💳 Multi-Currency Checkout, Coupons & Executive Analytics
+- **Global Settlement & Coupons:** Multi-currency **SSLCommerz** integration (**USD, EUR, GBP, CAD, AUD, BDT**) with discount promo codes, automated Gmail order alerts, and print-ready **PDF Invoices**.
+- **Executive Command Center:** Features real-time KPI revenue tracking, **Custom Date Range (`From → To`)** interactive growth charts, and **One-Click Excel / CSV Financial Report Exports**.
+
+---
+
+## 3. Technology & Compliance Standards
+- **Architecture:** Scalable MERN Stack (MongoDB, Express.js, React.js, Node.js) & Tailwind CSS, ready for 24/7 cloud deployment.
+- **SEO & Legal Ready:** Dynamic On-Page SEO, JSON-LD Schema, `sitemap.xml`, and built-in **Terms of Service, Privacy Policy, Refund & SLA Matrix, and AML Compliance** documentation.

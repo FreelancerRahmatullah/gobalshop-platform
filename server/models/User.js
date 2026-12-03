@@ -12,7 +12,10 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
     password: { type: String, required: true, minlength: 6 },
+
     isAdmin: { type: Boolean, required: true, default: false },
+    isOwner: { type: Boolean, required: true, default: false },
+    canVerifyKyc: { type: Boolean, required: true, default: false },
     phone: { type: String, default: "", trim: true },
     address: { type: String, default: "" },
     zipCode: { type: String, default: "" },
@@ -26,6 +29,7 @@ const userSchema = new mongoose.Schema(
       enum: ["unverified", "pending", "verified", "rejected"],
       default: "unverified",
     },
+    kycRejectionReason: { type: String, default: "" },
     documentType: {
       type: String,
       enum: ["NID", "Passport", "Driving Licence"],
@@ -34,11 +38,11 @@ const userSchema = new mongoose.Schema(
     waReverseCode: { type: String, default: "" },
     telegram: { type: String, default: "" },
     tgReverseCode: { type: String, default: "" },
-    activeSessionId: { type: String, default: '' },
+    activeSessionId: { type: String, default: "" },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // পাসওয়ার্ড সেভ করার আগে অটোমেটিক এনক্রিপ্ট (Hash) করা

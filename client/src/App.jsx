@@ -20,6 +20,8 @@ import LegalPage from "./pages/LegalPage";
 import ServiceOverviewPage from "./pages/ServiceOverviewPage";
 import UserProfile from "./pages/UserProfile";
 import AboutUs from "./pages/AboutUs";
+import LiveHelplineChat from "./components/LiveHelplineChat";
+import ForgotPassword from "./pages/ForgotPassword";
 
 function App() {
   return (
@@ -50,11 +52,18 @@ function App() {
               <Route path="/services/:id" element={<ServiceDetails />} />
               <Route path="/services/:id" element={<ServiceDetails />} />
               <Route path="/digital-products" element={<DigitalProducts />} />
-              <Route path="/digital-products/:id" element={<DigitalProductDetails />} />
+              <Route
+                path="/digital-products/:id"
+                element={<DigitalProductDetails />}
+              />
               <Route path="/legal/:type" element={<LegalPage />} />
-              <Route path="/our-services/:slug" element={<ServiceOverviewPage />} />
+              <Route
+                path="/our-services/:slug"
+                element={<ServiceOverviewPage />}
+              />
               <Route path="/profile" element={<UserProfile />} />
               <Route path="/about" element={<AboutUs />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route
                 path="/admin"
                 element={
@@ -65,7 +74,7 @@ function App() {
               />
             </Routes>
           </main>
-
+          <LiveHelplineChat />
           <Footer />
         </div>
       </Router>

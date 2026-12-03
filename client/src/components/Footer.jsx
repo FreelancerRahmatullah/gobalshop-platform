@@ -1,156 +1,159 @@
 import React from "react";
-import { MessageSquare, Send } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ShieldCheck, Globe } from "lucide-react";
+import { getWhatsAppUrl, getTelegramUrl } from "../utils/contactLinks";
+import { WhatsAppIcon, TelegramIcon } from "./SocialIcons";
 
 export default function Footer() {
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-8 pb-8 mt-auto">
-      <footer className="max-w-7xl mx-auto bg-slate-900 text-slate-300 rounded-2xl shadow-sm overflow-hidden border border-slate-800">
-        {/* Upper Footer Links */}
-        <div className="px-6 sm:px-10 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div>
-            <span className="text-xl font-bold text-white tracking-tight">
-              GobalShop<span className="text-primary">.com</span>
-            </span>
-            <p className="mt-4 text-sm text-slate-400 leading-relaxed">
-              The elite digital ecosystem for premium web services, curated
-              corporate digital products, and decentralized payment
-              accessibility.
+    <div className="w-full px-4 sm:px-6 lg:px-8 pb-24 mt-auto">
+      {/* আন্তর্জাতিক SaaS সাইটের মতো সফট স্লেট-গ্রে ব্যাকগ্রাউন্ড ও ক্লিন বর্ডার */}
+      <footer className="max-w-7xl mx-auto bg-slate-100/90 text-slate-600 rounded-3xl overflow-hidden border border-slate-200/90">
+        
+        {/* উপরের ৪ কলামের ফুটার গ্রিড */}
+        <div className="px-6 sm:px-10 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          
+          {/* ১ম কলাম: ব্র্যান্ড পরিচিতি ও মিনিমাল সোশ্যাল আইকন */}
+          <div className="space-y-4">
+            <Link to="/" className="inline-flex items-center">
+              <span className="text-2xl font-black tracking-tight">
+                <span className="bg-gradient-to-r from-[#0f296d] via-[#1d4ed8] to-[#0284c7] bg-clip-text text-transparent">
+                  GobalShop
+                </span>
+                <span className="text-primary">.com</span>
+              </span>
+            </Link>
+
+            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+              The elite digital ecosystem for custom web engineering, mobile apps, and production-ready commercial source codes.
             </p>
+
+            {/* আন্তর্জাতিক মানের ছোট, ক্লিন ও রাউন্ড সোশ্যাল আইকন */}
+            <div className="flex items-center space-x-3 pt-1">
+              <a
+                href={getWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                title="WhatsApp: +880 1774-060159"
+                className="w-9 h-9 rounded-full bg-white hover:bg-[#25D366] text-[#25D366] hover:text-white border border-slate-200 hover:border-[#25D366] flex items-center justify-center shadow-2xs transition-all"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+              </a>
+
+              <a
+                href={getTelegramUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Telegram"
+                title="Telegram: @rahmat597306"
+                className="w-9 h-9 rounded-full bg-white hover:bg-[#229ED9] text-[#229ED9] hover:text-white border border-slate-200 hover:border-[#229ED9] flex items-center justify-center shadow-2xs transition-all"
+              >
+                <TelegramIcon className="w-4 h-4" />
+              </a>
+            </div>
           </div>
 
+          {/* ২য় কলাম: আমাদের সার্ভিসসমূহ */}
           <div>
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
+            <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4">
               Our Services
             </h4>
-            <ul className="space-y-2.5 text-sm text-slate-400">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-slate-500 font-medium">
               <li>
-                <Link
-                  to="/our-services/software"
-                  className="hover:text-white transition"
-                >
+                <Link to="/our-services/software" className="hover:text-primary transition-colors">
                   MERN Web & App Development
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/our-services/consulting"
-                  className="hover:text-white transition"
-                >
+                <Link to="/our-services/consulting" className="hover:text-primary transition-colors">
                   24/7 Website Management & SEO
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/our-services/api"
-                  className="hover:text-white transition"
-                >
+                <Link to="/our-services/api" className="hover:text-primary transition-colors">
                   Premium API & Payment Modules
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/our-services/saas"
-                  className="hover:text-white transition"
-                >
+                <Link to="/our-services/saas" className="hover:text-primary transition-colors">
                   SaaS Source Codes & UI/UX Kits
                 </Link>
               </li>
             </ul>
           </div>
+
+          {/* ৩য় কলাম: লিগ্যাল ও কমপ্লায়েন্স */}
           <div>
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
+            <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4">
               Legal & Compliance
             </h4>
-            <ul className="space-y-2.5 text-sm text-slate-400">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-slate-500 font-medium">
               <li>
-                <Link to="/legal/terms" className="hover:text-white transition">
+                <Link to="/legal/terms" className="hover:text-primary transition-colors">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/legal/privacy"
-                  className="hover:text-white transition"
-                >
+                <Link to="/legal/privacy" className="hover:text-primary transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/legal/refund"
-                  className="hover:text-white transition"
-                >
+                <Link to="/legal/refund" className="hover:text-primary transition-colors">
                   Refund & SLA Matrix
                 </Link>
               </li>
               <li>
-                <Link to="/legal/aml" className="hover:text-white transition">
+                <Link to="/legal/aml" className="hover:text-primary transition-colors">
                   AML / Crypto Policy
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
+          {/* ৪র্থ কলাম: পেমেন্ট গেটওয়ে */}
+          <div className="space-y-4">
+            <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest">
               Accepted Payment Rails
             </h4>
-            <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-              Card Payments, PayPal, Payoneer, and multi-network
-              Cryptocurrencies supported globally.
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Multi-currency card payments, mobile banking, and global digital settlement rails supported.
             </p>
-            <div className="flex gap-2 flex-wrap">
-              <span className="bg-slate-800 border border-slate-700 text-[10px] px-2.5 py-1 rounded text-slate-200 font-mono">
-                VISA/MC
+            <div className="grid grid-cols-2 gap-2">
+              <span className="bg-white border border-slate-200/90 text-[11px] py-1.5 px-3 rounded-lg text-slate-700 font-mono font-bold text-center">
+                VISA / MC
               </span>
-              <span className="bg-slate-800 border border-slate-700 text-[10px] px-2.5 py-1 rounded text-slate-200 font-mono">
+              <span className="bg-white border border-slate-200/90 text-[11px] py-1.5 px-3 rounded-lg text-slate-700 font-mono font-bold text-center">
                 PayPal
               </span>
-              <span className="bg-slate-800 border border-slate-700 text-[10px] px-2.5 py-1 rounded text-slate-200 font-mono">
+              <span className="bg-white border border-slate-200/90 text-[11px] py-1.5 px-3 rounded-lg text-slate-700 font-mono font-bold text-center">
                 Payoneer
               </span>
-              <span className="bg-slate-800 border border-slate-700 text-[10px] px-2.5 py-1 rounded text-slate-200 font-mono">
-                BTC/USDT
+              <span className="bg-white border border-slate-200/90 text-[11px] py-1.5 px-3 rounded-lg text-slate-700 font-mono font-bold text-center">
+                SSLCommerz
               </span>
             </div>
           </div>
+
         </div>
 
-        {/* Copyright Notice */}
-        <div className="border-t border-slate-800 py-5 px-6 text-center text-xs text-slate-500 bg-slate-950/40">
-          &copy; {new Date().getFullYear()} GobalShop.com. All international
-          rights reserved. Owned and operated via verified servers.
-        </div>
-      </footer>
-
-      {/* Floating WhatsApp & Telegram Buttons */}
-      <div className="fixed bottom-6 inset-x-0 z-50 pointer-events-none px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex justify-end">
-          <div className="flex flex-col space-y-3 pointer-events-auto">
-            <a 
-              href="https://wa.me01774060159" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="bg-[#25D366] text-white p-3.5 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
-              title="Chat on WhatsApp"
-            >
-              <MessageSquare className="w-6 h-6 fill-white stroke-none" />
-            </a>
-
-            <a 
-              href="https://t.me" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="bg-[#0088cc] text-white p-3.5 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
-              title="Chat on Telegram"
-            >
-              <Send className="w-5 h-5 fill-white stroke-none translate-x-[-1px]" />
-            </a>
+        {/* নিচের কপিরাইট ও ট্রাস্ট বার */}
+        <div className="border-t border-slate-200/90 py-5 px-6 sm:px-10 bg-slate-200/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <p>
+            &copy; {new Date().getFullYear()} <strong className="text-slate-800">GobalShop.com</strong>. All international rights reserved.
+          </p>
+          <div className="flex items-center space-x-5 text-[11px] font-bold text-slate-600">
+            <span className="flex items-center">
+              <ShieldCheck className="w-3.5 h-3.5 text-primary mr-1" /> 256-Bit SSL Secured
+            </span>
+            <span className="flex items-center">
+              <Globe className="w-3.5 h-3.5 text-sky-600 mr-1" /> Global Delivery
+            </span>
           </div>
         </div>
-      </div>
 
+      </footer>
     </div>
   );
 }

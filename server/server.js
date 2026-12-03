@@ -1,56 +1,64 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const dotenv = require('dotenv');
 const cors = require('cors');
-require('dotenv').config();
+const { applySecurityFirewall, authBruteForceLimiter } = require('./middleware/securityFirewall');
+
+dotenv.config();
+
+// সরাসরি MongoDB ডাটাবেস কানেকশন (আলাদা config ফোল্ডারের প্রয়োজন নেই)
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => console.log('✅ MongoDB Connected Successfully'))
+  .catch((err) => console.error('❌ MongoDB Connection Error:', err.message));
 
 const app = express();
 
-// Middleware
+app.set('trust proxy', 1);
+
+// ১. হাই-সিকিউরিটি CORS
+const allowedOrigins = ['http://localhost:5173', process.env.FRONTEND_URL].filter(Boolean);
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('🛡️ Blocked by CORS Firewall'));
+      }
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    credentials: true
+  })
+);
+
+// ২. বডি পার্সার (50MB লিমিট)
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
-app.use(cors({
-  origin: 'http://localhost:5173',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  credentials: true
-}));
 
+// ৩. হাই-সিকিউরিটি ফায়ারওয়াল লেয়ার সক্রিয় করা হলো
+applySecurityFirewall(app);
 
-// Basic Route for Testing
-app.get('/', (req, res) => {
-  res.json({ message: "Welcome to GobalShop.com API Engine" });
-});
+// ৪. লগইন ও OTP রাউটে ব্রুট-ফোর্স প্রোটেকশন
+app.use('/api/users/login', authBruteForceLimiter);
+app.use('/api/users/send-otp', authBruteForceLimiter);
+app.use('/api/users/verify-register', authBruteForceLimiter);
+
+// ৫. মূল API রাউটসমূহ
+app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/chat', require('./routes/chatRoutes'));
+app.use('/api/coupons', require('./routes/couponRoutes'));
 
-// Import Routes (We will create these next)
-const userRoutes = require('./routes/userRoutes');
-app.use('/api/users', userRoutes);
 
-const path = require('path');
-
-// Security Middlewares for Production
-const helmet = require('helmet');
-app.use(helmet({ contentSecurityPolicy: false })); // Basic XSS Protection
-app.use('/api/analytics', require('./routes/analyticsRoutes'));
-
-// Serve static assets if in production
-if (process.env.NODE_ENV === 'production') {
-  // Set static folder
-  app.use(express.static(path.join(__dirname, '../client/dist')));
-
-  app.get('*', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../client', 'dist', 'index.html'));
+// ৬. নিরাপদ এরর হ্যান্ডলার
+app.use((err, req, res, next) => {
+  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  res.status(statusCode).json({
+    message: err.message || 'Internal Server Error'
   });
-}
+});
 
-
-// Database Connection
 const PORT = process.env.PORT || 5000;
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('MongoDB Connected Successfully to GobalShop cluster.');
-    app.listen(PORT, () => console.log(`Server running smoothly on port ${PORT}`));
-  })
-  .catch(err => {
-    console.error('Database connection error:', err.message);
-  });
+app.listen(PORT, () => console.log(`🛡️ Secured Server & Firewall running on port ${PORT}`));

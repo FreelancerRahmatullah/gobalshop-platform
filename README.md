@@ -1,168 +1,109 @@
-# 🚀 GobalShop.com — Full-Stack Web, App & Digital Asset Studio
+# 🚀 GobalShop.com — Enterprise Web, App & Digital Asset Studio
 
-**GobalShop.com** is a 100% digital software engineering agency and commercial digital asset platform built on the **MERN Stack** (MongoDB, Express.js, React.js, Node.js). Physical goods have been completely removed to focus exclusively on custom web/mobile development services, 24/7 server maintenance, and instant-download source codes/UI kits.
-
----
-
-## ✨ Key Features & Architecture
-
-### 1. 🔐 Advanced Authentication & Security
-- **Direct Google (Gmail) OAuth 2.0 Sign-In:** Instant verified account creation and login via `@react-oauth/google` and `google-auth-library`.
-- **Anti-Fake Gmail OTP Registration:** 2-step sign-up that sends a 6-digit verification code via Nodemailer before creating an account.
-- **Live Hard Password Validator:** Real-time UI check enforcing 8+ characters, 1 Uppercase (`A-Z`), 1 Lowercase (`a-z`), and 1 Number (`0-9`).
-- **Single-Device Active Session (Auto-Logout):** Logging in from a second browser/device generates a new `activeSessionId` and automatically logs out the previous session.
-
-### 2. 🪪 Multi-Document KYC & Reverse OTP Verification
-- **Supported Documents:** `NID`, `Passport`, and `Driving Licence` with **Front & Back** photo upload + live device camera capture (`capture="environment"`).
-- **Zero-Cost Reverse OTP (Click-to-Chat):**
-  - Users generate a 6-digit code (with 1-click copy) and send it directly from their registered number/username to Admin's WhatsApp (`+8801774060159`) and Telegram.
-  - Submissions lock the profile (`Pending Admin Approval`). If rejected by Admin, codes reset with a warning banner so the user can re-verify.
-- **Searchable Country Selector:** Dropdown with live search across 195+ countries, full address, and zip code.
-
-### 3. 💳 Multi-Currency Checkout & Order Lifecycle
-- **Multi-Currency SSLCommerz Gateway:** Customers can switch between `USD ($)`, `EUR (€)`, `GBP (£)`, `CAD (C$)`, `AUD (A$)`, and `BDT (৳)` with live conversion before checkout.
-- **Order Locking & Protection:**
-  - `Pending`: Customer can cancel the order; PDF Invoice is hidden.
-  - `Processing`: Customer cancel option is permanently locked.
-  - `Cancelled`: Locked in Admin Dashboard (`Cancelled by Customer`).
-  - `Delivered`: Unlocks **Print-Ready PDF Invoice** download and **Verified Buyer Review** submission.
-
-### 4. 🛠️ Admin Command Center (`/admin`)
-- **Persistent Tab State:** Remembers the active admin tab (`sessionStorage`) across page refreshes.
-- **Customer Orders:** Live search by Order ID, Product Name/ID, or Customer Name/Email; status management; PDF Invoice download (for `Delivered` orders).
-- **Product Management:** Single-item CRUD for `Digital` assets and `Service` packages with URL or PC image upload.
-- **Page Backgrounds & Hero Metrics:** Live editor for the Home Hero right-side `Core Tech Stack` card (7 live metrics) and 8 independent section background images.
-- **KYC Verification Panel:** Full-screen Lightbox modal to inspect Front/Back ID photos, match `WA Code` & `TG Code`, view submission timestamps, and `Approve & Verify` or `Reject`.
+**GobalShop.com** is a production-ready, full-stack digital engineering agency and commercial digital asset marketplace built on the **MERN Stack** (MongoDB, Express.js, React.js, Node.js). Designed with an **International Light Enterprise UI**, it delivers custom web/mobile software engineering, 24/7 server maintenance, and instant-download commercial source codes & UI/UX kits.
 
 ---
 
-## 📂 Project Folder Structure
+## ✨ Complete Platform Architecture & Features
+
+### 1. 🎨 International Light Enterprise UI & Global UX
+- **Light & Soft-Slate SaaS Theme:** Clean international design across Navbar (`Owner` / `Admin` / `Customer` badges), Hero Studio, Home Trust Banner, and Minimal Footer.
+- **100% Responsive:** Mobile Hamburger Menu, touch-scrollable admin tabs, and adaptive grids for phone, tablet, and desktop.
+- **Global Toast Notifications (`ToastNotification.jsx`):** Container-aligned animated toasts replacing browser `alert()` popups.
+- **Direct Official WhatsApp & Telegram (`contactLinks.js` & `SocialIcons.jsx`):** One-click `https://wa.me` and `https://t.me` links with official vector SVG icons.
+
+### 2. 🛡️ Enterprise Security & Authentication
+- **Custom Application Firewall (`securityFirewall.js`):** Protects against DDoS/spam rate-limiting, Brute-Force attacks, NoSQL Injection, XSS, and malicious scanner bots.
+- **Tab-Isolated Single-Device Session:** Uses `sessionStorage` + server `activeSessionId` lock so logging in elsewhere invalidates old sessions.
+- **Google OAuth 2.0 & 6-Digit Gmail OTP:** Instant Google Sign-In, 2-step Gmail OTP registration (`Register.jsx`), **Forgot Password** OTP recovery (`ForgotPassword.jsx`), and strong password rules.
+
+### 3. 👑 Executive Admin & Owner Command Center
+- **Sticky Left Sidebar & Live Badges (`AdminTabNav.jsx`):** Real-time counters for pending orders, pending KYC reviews, and active Helpline chats.
+- **Executive Financial Analytics (`AdminAnalyticsPanel.jsx`):** Live KPI cards, Smooth SVG Area Chart, 6-Month Revenue Bars, **Custom Date Range Filter (`From → To`)**, and **One-Click Excel / CSV Export (`exportCsvHelper.js`)**.
+- **Role-Based Governance:** Master **Site Owner** (`isOwner`) appoints/revokes **Sub-Admins** (`isAdmin`); staff accounts redirect away from `/cart` and `/orders`.
+### 4. 💳 Multi-Currency Checkout, Coupons & Orders
+- **SSLCommerz Multi-Currency & Promo Engine:** Supports `USD ($)`, `EUR (€)`, `GBP (£)`, `CAD (C$)`, `AUD (A$)`, and `BDT (৳)` with discount promo codes (`AdminCoupons.jsx`), optional delivery notes, and automated Gmail alerts (`sendEmail.js`).
+- **Compact Order Management & PDF Invoices (`AdminOrdersList.jsx` & `OrderTracking.jsx`):** Status filter tabs with live counts, pagination, customer cancellation lock for `Pending` orders, print-ready **PDF Invoices**, and **Verified Buyer Reviews**.
+
+### 5. 🪪 Streamlined KYC Verification & Rejection Feedback
+- **1-Step Identity Submission (`UserProfile.jsx` & `ProfileVerifyForm.jsx`):** Supports `NID`, `Passport`, and `Driving Licence` (Front & Back upload/camera) with a 195+ country selector.
+- **Admin Inspection & Rejection Reason (`AdminKycCard.jsx`):** Full-screen ID zoom lightbox, 1-click WhatsApp/Telegram verification links, custom **Rejection Reason Comments** shown on the customer's profile & email, and masked **Verified Identity Certificate (`VerifiedStatusCard.jsx`)**.
+
+### 6. 💬 Live Helpline, 24h Archive & Technical SEO
+- **Real-Time Support Chat:** Text, emojis, and image/file sharing (`Base64`), 24-hour MongoDB TTL closed chat archive, inline star ratings, and AI sentiment auto-rating (`🤖 Auto Rating`).
+- **Full Technical & Dynamic SEO:** Global meta tags, Open Graph, JSON-LD Schema (`index.html`), dynamic route SEO (`useSeo.js`), `robots.txt`, `sitemap.xml`, and SPA `_redirects`.
+
+---
+
+## 📂 Complete Project Folder Structure
 
 ```text
 root/
 ├── README.md
+├── CLIENT_OVERVIEW.md
 ├── server/
 │   ├── .env
 │   ├── server.js
-│   ├── config/
-│   │   └── db.js
-│   ├── middleware/
-│   │   └── authMiddleware.js
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Product.js
-│   │   └── Order.js
-│   └── routes/
-│       ├── userRoutes.js
-│       ├── productRoutes.js
-│       └── paymentRoutes.js
-│
+│   ├── middleware/ (authMiddleware.js, securityFirewall.js)
+│   ├── models/ (User.js, Product.js, Order.js, Coupon.js, Message.js, SupportRating.js)
+│   ├── routes/ (userRoutes.js, productRoutes.js, paymentRoutes.js, couponRoutes.js, chatRoutes.js)
+│   └── utils/ (sendEmail.js)
 └── client/
+    ├── .env
     ├── index.html
-    ├── vite.config.js
-    ├── public/
-    │   └── logo.png
+    ├── public/ (logo.png, robots.txt, sitemap.xml, _redirects)
     └── src/
-        ├── App.jsx
-        ├── main.jsx
-        ├── context/
-        │   └── AppContext.jsx
-        ├── utils/
-        │   ├── api.js
-        │   └── generateInvoice.js
-        ├── data/
-        │   ├── defaultServices.js
-        │   ├── servicesData.js
-        │   ├── digitalData.js
-        │   ├── legalData.js
-        │   └── ourServicesData.js
-        ├── components/
-        │   ├── Navbar.jsx
-        │   ├── Footer.jsx
-        │   ├── Hero.jsx
-        │   ├── ProductGrid.jsx
-        │   ├── ProductReviews.jsx
-        │   ├── AdminProducts.jsx
-        │   ├── AdminProductForm.jsx
-        │   ├── AdminBanners.jsx
-        │   ├── AdminTechCardForm.jsx
-        │   ├── AdminBackgroundGrid.jsx
-        │   ├── AdminReviews.jsx
-        │   ├── AdminKycList.jsx
-        │   ├── home/
-        │   │   ├── HomeServicesSection.jsx
-        │   │   ├── HomeDigitalSection.jsx
-        │   │   └── HomeTrustBanner.jsx
-        │   ├── orders/
-        │   │   ├── OrderCard.jsx
-        │   │   └── OrderReviewForm.jsx
-        │   └── profile/
-        │       ├── ProfileHeader.jsx
-        │       ├── ProfileVerifyForm.jsx
-        │       ├── WhatsAppVerifyInput.jsx
-        │       ├── TelegramVerifyInput.jsx
-        │       ├── DocumentPhotoCapture.jsx
-        │       └── CountrySelect.jsx
-        └── pages/
-            ├── Home.jsx
-            ├── Services.jsx
-            ├── ServiceDetails.jsx
-            ├── DigitalProducts.jsx
-            ├── DigitalProductDetails.jsx
-            ├── AboutUs.jsx
-            ├── CartAndCheckout.jsx
-            ├── OrderTracking.jsx
-            ├── UserProfile.jsx
-            ├── AdminDashboard.jsx
-            ├── LegalPage.jsx
-            ├── ServiceOverviewPage.jsx
-            ├── Login.jsx
-            └── Register.jsx
+        ├── App.jsx, main.jsx
+        ├── context/ (AppContext.jsx)
+        ├── utils/ (api.js, contactLinks.js, analyticsHelper.js, exportCsvHelper.js, generateInvoice.js, useSeo.js)
+        ├── components/ (Navbar, Footer, Hero, SocialIcons, ToastNotification, AdminTabNav, AdminAnalyticsPanel, AdminOrdersList, AdminProducts, AdminCoupons, AdminBanners, AdminReviews, AdminKycList, AdminHelplineChat, AdminOwnerPanel, LiveHelplineChat, analytics/, checkout/, chat/, home/, kyc/, orders/, profile/)
+        └── pages/ (Services, ServiceDetails, DigitalProducts, DigitalProductDetails, AboutUs, CartAndCheckout, OrderTracking, UserProfile, AdminDashboard, LegalPage, ServiceOverviewPage, Login, Register, ForgotPassword)
 ```
-
 ---
 
-## ⚙️ Environment Variables & Setup
+## ⚙️ Production & Cloud Deployment Guide (24/7 Live Hosting)
 
-### 1. Backend Setup (`server/.env`)
-Create a `.env` file inside `server/` with the following keys:
+Once deployed to cloud servers, the website runs **24/7 globally even when your personal PC/laptop is turned off**.
+
+### 1. Backend Environment (`server/.env`)
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
-GOOGLE_CLIENT_ID=your_google_oauth_client_://googleusercontent.com
+OWNER_EMAIL=your_master_owner_email@gmail.com
+GOOGLE_CLIENT_ID=your_google_oauth_client_id.apps.googleusercontent.com
 EMAIL_USER=yourgmail@gmail.com
 EMAIL_PASS=your_16_digit_google_app_password
 STORE_ID=your_sslcommerz_store_id
 STORE_PASSWD=your_sslcommerz_store_password
 IS_LIVE=false
+BACKEND_URL=https://your-backend-service.onrender.com
+FRONTEND_URL=https://your-frontend-domain.vercel.app
 ```
 
-Run backend server:
-```bash
-cd server
-npm install
-npm run dev
+### 2. Frontend Environment (`client/.env`)
+```env
+VITE_API_URL=https://your-backend-service.onrender.com/api
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id.apps.googleusercontent.com
 ```
 
-### 2. Frontend Setup (`client/`)
-Ensure `GOOGLE_CLIENT_ID` in `client/src/main.jsx` matches `server/.env`.
+### Complete Data Files & Backend API Map (Add-on Reference)
 
-Run frontend development server:
-```bash
-cd client
-npm install
-npm run dev
-```
+- **Frontend Static & Legal Data (`client/src/data/`):**
+  - `defaultServices.js`, `servicesData.js`, `digitalData.js`, `legalData.js`, `ourServicesData.js`
+- **Core Backend API Endpoints (`server/routes/`):**
+  - `/api/users` — Register (Gmail OTP), Login, Google OAuth, Forgot/Reset Password OTP, Profile & KYC Submit, Admin KYC Approve/Reject with Reason, Owner Admin Role Management.
+  - `/api/products` — CRUD for Services & Commercial Digital Products, Verified Buyer Reviews.
+  - `/api/payments` — Multi-Currency `SSLCommerz` Init/Success/Fail/Cancel, COD Order Creation, Order Status Updates (`Pending`, `Processing`, `Delivered`, `Cancelled`) with Auto-Email.
+  - `/api/coupons` — Admin Promo Coupon CRUD & Customer Checkout Validation.
+  - `/api/chat` — Customer-Admin Real-Time Helpline Messaging, 24h TTL Closed Archive, Star Rating & AI Sentiment Auto-Rating.
+- **Key Dependencies:**
+  - **Backend:** `express`, `mongoose`, `dotenv`, `cors`, `bcryptjs`, `jsonwebtoken`, `nodemailer`, `google-auth-library`, `sslcommerz-lts`
+  - **Frontend:** `react`, `react-router-dom`, `axios`, `lucide-react`, `@react-oauth/google`, `tailwindcss`
 
----
 
-## 📝 Guide for Future Updates
-When requesting future modifications or new features in a new chat:
-1. Upload this **`README.md`** file so the assistant understands all routes, schemas, and folder paths.
-2. Paste or upload the specific target file (e.g., `AdminDashboard.jsx` or `userRoutes.js`) along with your requested change.
-<<<<<<< HEAD
-=======
-
->>>>>>> 0f31dcba8331dd5e27d9b909a64b366f802b8741
-
+### 3. Deployment Steps
+1. **Push to GitHub:** Upload the entire project (`server/` and `client/`) to a GitHub repository.
+2. **Deploy Backend on Render:** Create a **Web Service**, set root directory to `server`, build command `npm install`, start command `node server.js`, and add all `server/.env` variables.
+3. **Deploy Frontend on Vercel:** Import the repo, set root directory to `client`, build command `npm run build`, output directory `dist`, and add `client/.env` variables.
+4. **Update OAuth & CORS:** Add your live Vercel/custom domain to Google Cloud Console **Authorized JavaScript Origins** and `server.js` `allowedOrigins`.

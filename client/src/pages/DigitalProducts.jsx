@@ -10,10 +10,18 @@ import {
 import { AppContext } from "../context/AppContext";
 import { useNavigate, Link } from "react-router-dom";
 import { DEFAULT_DIGITAL_ITEMS } from "../data/digitalData";
+import useSeo from "../utils/useSeo";
 
 const FALLBACK_IMG = "https://pexels.com";
 
 export default function DigitalProducts() {
+  useSeo({
+  title: 'Commercial Source Codes & Digital Assets',
+  description: 'Buy production-ready SaaS starter kits, e-commerce scripts, API modules, and UI/UX kits with instant download.',
+  keywords: 'Buy Source Code, React SaaS Kit, Node.js Script, UI UX Kit',
+  canonicalPath: '/digital-products'
+});
+
   const { products, addToCart } = useContext(AppContext);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const navigate = useNavigate();
