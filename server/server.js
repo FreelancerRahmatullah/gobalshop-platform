@@ -17,7 +17,8 @@ const app = express();
 app.set('trust proxy', 1);
 
 // ১. হাই-সিকিউরিটি CORS
-const allowedOrigins = ['http://localhost:5173', process.env.FRONTEND_URL].filter(Boolean);
+// const allowedOrigins = ['http://localhost:5173', process.env.FRONTEND_URL].filter(Boolean);
+const allowedOrigins = ['https://gobalshop-platform.vercel.app', process.env.FRONTEND_URL].filter(Boolean);
 app.use(
   cors({
     origin: function (origin, callback) {
