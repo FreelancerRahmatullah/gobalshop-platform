@@ -52,22 +52,32 @@ export default function OrderTracking() {
     }
   }, [user]);
 
-  // কাস্টমার শুধুমাত্র নিজের Pending অর্ডার ক্যান্সেল করতে পারবেন
+  // কাস্টমার Cancel বাটনে ক্লিক করার সাথে সাথেই পেজ রিফ্রেশ ছাড়া আপডেট হবে (Optimistic Update)
   const handleCancelOrder = async (orderId) => {
     if (!window.confirm("Are you sure you want to cancel this pending order?"))
       return;
+
+    const previousOrders = [...orders];
+
+    // ১. সার্ভারের উত্তরের আগেই সাথে সাথেই স্ক্রিনে Cancelled দেখানো হচ্ছে
+    setOrders((prev) =>
+      prev.map((o) => (o._id === orderId ? { ...o, status: "Cancelled" } : o))
+    );
+
     try {
+      // ২. ব্যাকএন্ড ডাটাবেসে ক্যান্সেল রিকোয়েস্ট পাঠানো হচ্ছে
       await API.put(`/payments/my-orders/${orderId}/cancel`);
       showToast?.("Order cancelled successfully.", "error");
       fetchMyOrders();
     } catch (error) {
+      // কোনো এরর হলে আগের অবস্থায় ফিরিয়ে নেওয়া হবে
+      setOrders(previousOrders);
       showToast?.(
         error.response?.data?.message || "Could not cancel order.",
         "error"
       );
     }
   };
-
   // প্রতিটি স্ট্যাটাসে কয়টি করে অর্ডার আছে তা গণনা করা হচ্ছে
   const orderCounts = {
     All: orders.length,

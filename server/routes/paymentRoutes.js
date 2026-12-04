@@ -123,7 +123,9 @@ router.get("/orders", protect, admin, async (req, res) => {
   }
 });
 
-// ৫. অ্যাডমিন কর্তৃক অর্ডার স্ট্যাটাস আপডেট ও কাস্টমারকে অটো-ইমেইল পাঠানো
+// =========================================================================
+// ৫. অ্যাডমিন কর্তৃক অর্ডার স্ট্যাটাস আপডেট ও ব্যাকগ্রাউন্ডে অটো-ইমেইল পাঠানো
+// =========================================================================
 router.put("/orders/:id/status", protect, admin, async (req, res) => {
   const { status } = req.body;
   try {
@@ -135,6 +137,7 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
       return res.status(404).json({ message: "Order not found" });
     }
 
+    // অর্ডারের নতুন স্ট্যাটাস সেট করা হচ্ছে
     order.status = status;
     if (status === "Delivered") {
       order.isDelivered = true;
@@ -144,31 +147,29 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
 
     const updatedOrder = await order.save();
 
-    // কাস্টমারকে স্ট্যাটাস পরিবর্তনের ইমেইল নোটিফিকেশন পাঠানো হচ্ছে (নিরাপদ try-catch সহ)
-    if (order.user?.email) {
-      try {
-        await sendAutoEmail({
-          to: order.user.email,
-          subject: `Order Status Updated: ${status} - GobalShop.com`,
-          html: `
-            <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
-              <h2 style="color: #0f172a;">Order Update: ${status}</h2>
-              <p>Hello <strong>${order.user.name}</strong>,</p>
-              <p>Your order <strong>#${order._id.toString().slice(-6).toUpperCase()}</strong> status has been updated to <strong style="color: #059669;">${status}</strong>.</p>
-              ${status === "Delivered" ? "<p>🎉 Your project/asset is now ready! Log in to <strong>My Orders</strong> to download your official PDF Invoice and leave a review.</p>" : ""}
-            </div>
-          `,
-        });
-      } catch (emailErr) {
-        console.error("Status Update Email Error:", emailErr.message);
-      }
-    }
-
+    // সাথে সাথেই ফ্রন্টএন্ডে সফল রেসপন্স পাঠিয়ে দেওয়া হচ্ছে (যাতে পেজ আটকে না থাকে)
     res.json(updatedOrder);
+
+    // ব্যাকগ্রাউন্ডে (নন-ব্লকিং) কাস্টমারের জিমেইলে নোটিফিকেশন ইমেইল পাঠানো হচ্ছে
+    if (order.user?.email) {
+      sendAutoEmail({
+        to: order.user.email,
+        subject: `Order Status Updated: ${status} - GobalShop.com`,
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
+            <h2 style="color: #0f172a;">Order Update: ${status}</h2>
+            <p>Hello <strong>${order.user.name}</strong>,</p>
+            <p>Your order <strong>#${order._id.toString().slice(-6).toUpperCase()}</strong> status has been updated to <strong style="color: #059669;">${status}</strong>.</p>
+            ${status === "Delivered" ? "<p>🎉 Your project/asset is now ready! Log in to <strong>My Orders</strong> to download your official PDF Invoice and leave a review.</p>" : ""}
+          </div>
+        `,
+      }).catch((err) => console.error("Background Email Error:", err.message));
+    }
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
+
 // ৬. মাল্টি-কারেন্সি SSLCommerz অনলাইন পেমেন্ট সেশন শুরু করা
 router.post("/sslcommerz-init", protect, async (req, res) => {
   const {

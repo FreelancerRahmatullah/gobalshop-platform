@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import API from '../utils/api';
+import { AppContext } from '../context/AppContext';
 import AdminOrderRow from './orders/AdminOrderRow';
 import { AdminOrderHeader, AdminOrderPagination } from './orders/AdminOrderControls';
 
 const ITEMS_PER_PAGE = 8;
 
-export default function AdminOrdersList({ orders = [], fetchOrders }) {
+export default function AdminOrdersList({ orders = [], setOrders, fetchOrders }) {
+  const { showToast } = useContext(AppContext);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [updatingId, setUpdatingId] = useState(null);
 
-  // প্রতিটি স্ট্যাটাসে কয়টি করে অর্ডার আছে তা গণনা করা হচ্ছে
+  // প্রতিটি স্ট্যাটাসের লাইভ সংখ্যা গণনা
   const statusCounts = {
     All: orders.length,
     Pending: orders.filter((o) => (o.status || 'Pending') === 'Pending' && !o.isDelivered).length,
@@ -20,6 +22,7 @@ export default function AdminOrdersList({ orders = [], fetchOrders }) {
     Cancelled: orders.filter((o) => o.status === 'Cancelled').length,
   };
 
+  // সার্চ ও স্ট্যাটাস ফিল্টার
   const filteredOrders = orders.filter((order) => {
     const currentStatus = order.status || (order.isDelivered ? 'Delivered' : 'Pending');
     const matchesStatus = statusFilter === 'All' || currentStatus === statusFilter;
@@ -43,13 +46,37 @@ export default function AdminOrdersList({ orders = [], fetchOrders }) {
   const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
   const paginatedOrders = filteredOrders.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
+  // ক্লিক করার সাথে সাথেই পেজ রিফ্রেশ ছাড়াই স্ট্যাটাস পরিবর্তনের ফাংশন (Optimistic Update)
   const handleStatusChange = async (orderId, newStatus) => {
+    const previousOrders = [...orders];
     setUpdatingId(orderId);
+
+    // ১. সার্ভারের উত্তরের আগেই স্ক্রিনে সাথে সাথে নতুন স্ট্যাটাস দেখানো হচ্ছে
+    if (typeof setOrders === 'function') {
+      setOrders((prev) =>
+        prev.map((o) =>
+          o._id === orderId
+            ? {
+                ...o,
+                status: newStatus,
+                isDelivered: newStatus === 'Delivered' ? true : o.isDelivered,
+                isPaid: newStatus === 'Delivered' ? true : o.isPaid,
+                deliveredAt: newStatus === 'Delivered' ? new Date().toISOString() : o.deliveredAt,
+              }
+            : o
+        )
+      );
+    }
+
     try {
+      // ২. ব্যাকএন্ড ডাটাবেসে আপডেট পাঠানো হচ্ছে
       await API.put(`/payments/orders/${orderId}/status`, { status: newStatus });
-      await fetchOrders();
+      showToast?.(`Order updated to ${newStatus}!`, 'success');
+      if (typeof fetchOrders === 'function') fetchOrders();
     } catch (error) {
-      alert(error.response?.data?.message || '❌ Failed to update order status.');
+      // কোনো এরর হলে আগের অবস্থায় ফিরিয়ে নেওয়া হবে
+      if (typeof setOrders === 'function') setOrders(previousOrders);
+      showToast?.(error.response?.data?.message || 'Failed to update order status.', 'error');
     } finally {
       setUpdatingId(null);
     }
