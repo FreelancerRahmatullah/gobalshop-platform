@@ -89,7 +89,10 @@ router.get("/orders", protect, admin, async (req, res) => {
 router.put("/orders/:id/status", protect, admin, async (req, res) => {
   const { status } = req.body;
   try {
-    const order = await Order.findById(req.params.id).populate("user", "name email");
+    const order = await Order.findById(req.params.id).populate(
+      "user",
+      "name email",
+    );
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
     }
@@ -140,7 +143,7 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
     ? selectedCurrency
     : "USD";
   const convertedAmount = Number(
-    (Number(amount) * CURRENCY_RATES[targetCurrency]).toFixed(2)
+    (Number(amount) * CURRENCY_RATES[targetCurrency]).toFixed(2),
   );
 
   const finalCurrency = is_live ? targetCurrency : "BDT";
@@ -154,7 +157,13 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
     const itemsToSave =
       Array.isArray(orderItems) && orderItems.length > 0
         ? orderItems
-        : [{ title: `${serviceTitle} - ${packageName}`, qty: 1, price: Number(amount) }];
+        : [
+            {
+              title: `${serviceTitle} - ${packageName}`,
+              qty: 1,
+              price: Number(amount),
+            },
+          ];
 
     // পেমেন্ট গেটওয়েতে পাঠানোর আগে পেন্ডিং অবস্থায় অর্ডারটি সেভ রাখা হচ্ছে
     await Order.create({
@@ -178,7 +187,9 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
       cancel_url: `${backendBase}/api/payments/ssl-cancel/${tran_id}`,
       ipn_url: `${backendBase}/api/payments/ipn`,
       shipping_method: "NO",
-      product_name: serviceTitle ? `${serviceTitle} - ${packageName}` : itemsToSave[0]?.title || "GobalShop Digital Order",
+      product_name: serviceTitle
+        ? `${serviceTitle} - ${packageName}`
+        : itemsToSave[0]?.title || "GobalShop Digital Order",
       product_category: "Digital Service",
       product_profile: "non-physical-goods",
       cus_name: req.user.name || "Global Client",
@@ -214,7 +225,7 @@ router.post("/ssl-success/:tranId", async (req, res) => {
     const order = await Order.findOneAndUpdate(
       { transactionId: req.params.tranId },
       { isPaid: true, paidAt: Date.now() },
-      { new: true }
+      { new: true },
     ).populate("user", "name email");
 
     if (order?.user?.email) {
@@ -238,18 +249,23 @@ router.post("/ssl-success/:tranId", async (req, res) => {
 
 // ৭. পেমেন্ট ফেইল বা ক্যান্সেল হলে অসম্পূর্ণ অর্ডার ডিলিট করে কার্ট পেজে ফেরত পাঠানো
 router.post("/ssl-fail/:tranId", async (req, res) => {
-  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(() => {});
+  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(
+    () => {},
+  );
   res.redirect(`${frontendBase}/cart?payment=failed`);
 });
 
 router.post("/ssl-cancel/:tranId", async (req, res) => {
-  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(() => {});
+  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(
+    () => {},
+  );
   res.redirect(`${frontendBase}/cart?payment=cancelled`);
 });
 
 // ৮. COD অর্ডার তৈরি ও কনফার্মেশন ইমেইল পাঠানো
 router.post("/create-order", protect, async (req, res) => {
-  const { orderItems, totalPrice, paymentMethod, couponCode, discountAmount } = req.body;
+  const { orderItems, totalPrice, paymentMethod, couponCode, discountAmount } =
+    req.body;
   try {
     const order = new Order({
       user: req.user._id,
@@ -278,7 +294,7 @@ router.post("/create-order", protect, async (req, res) => {
             .toString()
             .slice(-6)
             .toUpperCase()}</strong> of <strong>$${Number(totalPrice).toFixed(
-            2
+            2,
           )}</strong> has been received and is currently <strong>Pending</strong>.</p>
           <p>You can track live progress anytime from your <strong>My Orders</strong> dashboard.</p>
         </div>

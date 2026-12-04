@@ -47,20 +47,14 @@ export default function OrderTracking() {
     if (user) fetchMyOrders();
   }, [user]);
 
-  const handleCancelOrder = async (orderId) => {
-    if (!window.confirm("Are you sure you want to cancel this pending order?"))
-      return;
+   const handleCancelOrder = async (orderId) => {
+    if (!window.confirm('Are you sure you want to cancel this pending order?')) return;
     try {
-      await API.put(`/payments/orders/${orderId}/status`, {
-        status: "Cancelled",
-      });
-      showToast?.("Order cancelled successfully.", "error");
+      await API.put(`/payments/my-orders/${orderId}/cancel`);
+      showToast?.('Order cancelled successfully.', 'error');
       fetchMyOrders();
     } catch (error) {
-      showToast?.(
-        error.response?.data?.message || "Could not cancel order.",
-        "error",
-      );
+      showToast?.(error.response?.data?.message || 'Could not cancel order.', 'error');
     }
   };
 
