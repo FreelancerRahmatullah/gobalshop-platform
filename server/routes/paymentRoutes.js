@@ -13,8 +13,21 @@ const store_passwd = process.env.STORE_PASSWD || "qwerty";
 const is_live = process.env.IS_LIVE === "true";
 
 // লাইভ সার্ভার (Render/Vercel) এবং লোকাল কম্পিউটারের ডাইনামিক URL
-const backendBase = process.env.BACKEND_URL || "http://localhost:5000";
-const frontendBase = process.env.FRONTEND_URL || "http://localhost:5173";
+// শুরুতে https:// না থাকলেও স্বয়ংক্রিয়ভাবে যুক্ত করে নেবে (যাতে রিডাইরেক্ট কখনো ভুল পাথে না যায়)
+const formatBaseUrl = (url, fallback) => {
+  if (!url) return fallback;
+  const cleanUrl = url.trim().replace(/\/+$/, "");
+  return cleanUrl.startsWith("http") ? cleanUrl : `https://${cleanUrl}`;
+};
+
+const backendBase = formatBaseUrl(
+  process.env.BACKEND_URL,
+  "http://localhost:5000",
+);
+const frontendBase = formatBaseUrl(
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+);
 
 // আন্তর্জাতিক মাল্টি-কারেন্সি কনভার্সন রেট (USD বেস কারেন্সি)
 const CURRENCY_RATES = {
@@ -144,7 +157,7 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id).populate(
       "user",
-      "name email"
+      "name email",
     );
     if (!order) return res.status(404).json({ message: "Order not found" });
 
@@ -205,7 +218,7 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
     ? selectedCurrency
     : "USD";
   const convertedAmount = Number(
-    (Number(amount) * CURRENCY_RATES[targetCurrency]).toFixed(2)
+    (Number(amount) * CURRENCY_RATES[targetCurrency]).toFixed(2),
   );
 
   // স্যান্ডবক্স (টেস্ট) মোডে BDT এবং লাইভ মোডে নির্বাচিত কারেন্সি ব্যবহৃত হবে
@@ -295,7 +308,7 @@ router.post("/ssl-success/:tranId", async (req, res) => {
     const order = await Order.findOneAndUpdate(
       { transactionId: req.params.tranId },
       { isPaid: true, paidAt: Date.now() },
-      { new: true }
+      { new: true },
     ).populate("user", "name email");
 
     if (order?.user?.email) {
@@ -321,12 +334,16 @@ router.post("/ssl-success/:tranId", async (req, res) => {
 // ৮. পেমেন্ট ফেইল বা ক্যান্সেল হলে অসম্পূর্ণ অর্ডার মুছে কার্ট পেজে ফেরত পাঠানো
 // =========================================================================
 router.post("/ssl-fail/:tranId", async (req, res) => {
-  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(() => {});
+  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(
+    () => {},
+  );
   res.redirect(`${frontendBase}/cart?payment=failed`);
 });
 
 router.post("/ssl-cancel/:tranId", async (req, res) => {
-  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(() => {});
+  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(
+    () => {},
+  );
   res.redirect(`${frontendBase}/cart?payment=cancelled`);
 });
 
