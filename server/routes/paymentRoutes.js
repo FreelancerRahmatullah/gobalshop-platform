@@ -5,16 +5,18 @@ const { protect, admin } = require("../middleware/authMiddleware");
 const SSLCommerzPayment = require("sslcommerz-lts");
 const sendAutoEmail = require("../utils/sendEmail");
 
-// SSLCommerz ও পরিবেশের (Live/Sandbox) কনফিগারেশন
+// =========================================================================
+// SSLCommerz পেমেন্ট গেটওয়ে ও লাইভ/লোকাল পরিবেশের (Environment) কনফিগারেশন
+// =========================================================================
 const store_id = process.env.STORE_ID || "testbox";
 const store_passwd = process.env.STORE_PASSWD || "qwerty";
 const is_live = process.env.IS_LIVE === "true";
 
-// লাইভ (Render/Vercel) এবং লোকাল (localhost) উভয় পরিবেশের ডাইনামিক URL
+// লাইভ সার্ভার (Render/Vercel) এবং লোকাল কম্পিউটারের ডাইনামিক URL
 const backendBase = process.env.BACKEND_URL || "http://localhost:5000";
 const frontendBase = process.env.FRONTEND_URL || "http://localhost:5173";
 
-// মাল্টি-কারেন্সি কনভার্সন রেট (USD বেস কারেন্সি)
+// আন্তর্জাতিক মাল্টি-কারেন্সি কনভার্সন রেট (USD বেস কারেন্সি)
 const CURRENCY_RATES = {
   USD: 1,
   EUR: 0.92,
@@ -24,9 +26,11 @@ const CURRENCY_RATES = {
   BDT: 120,
 };
 
-// ১. কাস্টমার নতুন COD / ম্যানুয়াল অর্ডার তৈরি করবে
+// =========================================================================
+// ১. কাস্টমার নতুন COD / ম্যানুয়াল অর্ডার তৈরি করবে (/orders এবং /create-order)
+// =========================================================================
 router.post(["/orders", "/create-order"], protect, async (req, res) => {
-  // অ্যাডমিন বা ওনারদের অর্ডার প্লেস করা নিষিদ্ধ
+  // নিরাপত্তার স্বার্থে Admin বা Owner অ্যাকাউন্ট থেকে অর্ডার করা নিষিদ্ধ
   if (req.user && (req.user.isAdmin || req.user.isOwner)) {
     return res
       .status(403)
@@ -51,7 +55,10 @@ router.post(["/orders", "/create-order"], protect, async (req, res) => {
   try {
     const order = new Order({
       user: req.user._id,
-      orderItems,
+      orderItems: orderItems.map((item) => ({
+        ...item,
+        image: item.image || "/logo.png",
+      })),
       paymentMethod,
       shippingAddress: shippingAddress || "Digital Delivery",
       totalPrice,
@@ -68,7 +75,9 @@ router.post(["/orders", "/create-order"], protect, async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
-// ২. লগইন করা কাস্টমারের নিজের অর্ডার তালিকা লোড করা
+// =========================================================================
+// ২. লগইন করা কাস্টমারের নিজের সব অর্ডার ডাটাবেস থেকে লোড করা
+// =========================================================================
 router.get(["/myorders", "/my-orders"], protect, async (req, res) => {
   try {
     const orders = await Order.find({ user: req.user._id }).sort({
@@ -80,7 +89,9 @@ router.get(["/myorders", "/my-orders"], protect, async (req, res) => {
   }
 });
 
+// =========================================================================
 // ৩. কাস্টমার শুধুমাত্র নিজের Pending অর্ডারটি নিরাপদে ক্যান্সেল করতে পারবেন
+// =========================================================================
 router.put("/my-orders/:id/cancel", protect, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
@@ -111,7 +122,9 @@ router.put("/my-orders/:id/cancel", protect, async (req, res) => {
   }
 });
 
-// ৪. অ্যাডমিনের জন্য সব কাস্টমারের অর্ডার তালিকা লোড করা
+// =========================================================================
+// ৪. অ্যাডমিন প্যানেলের জন্য সব কাস্টমারের অর্ডার তালিকা লোড করা
+// =========================================================================
 router.get("/orders", protect, admin, async (req, res) => {
   try {
     const orders = await Order.find({})
@@ -124,14 +137,18 @@ router.get("/orders", protect, admin, async (req, res) => {
 });
 
 // =========================================================================
-// ৫. অ্যাডমিন কর্তৃক অর্ডার স্ট্যাটাস আপডেট ও ব্যাকগ্রাউন্ডে অটো-ইমেইল পাঠানো
+// ৫. অ্যাডমিন কর্তৃক অর্ডার স্ট্যাটাস ও ডেলিভারি লিংক আপডেট + অটো-ইমেইল পাঠানো
 // =========================================================================
 router.put("/orders/:id/status", protect, admin, async (req, res) => {
   const { status, deliveryLink } = req.body;
   try {
-    const order = await Order.findById(req.params.id).populate("user", "name email");
+    const order = await Order.findById(req.params.id).populate(
+      "user",
+      "name email"
+    );
     if (!order) return res.status(404).json({ message: "Order not found" });
 
+    // অর্ডারের নতুন স্ট্যাটাস ও সোর্স কোড ডাউনলোড লিংক সেভ করা হচ্ছে
     order.status = status;
     if (deliveryLink !== undefined) {
       order.deliveryLink = deliveryLink.trim();
@@ -143,12 +160,13 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
     }
 
     const updatedOrder = await order.save();
+    // সাথে সাথেই ফ্রন্টএন্ডে সফল রেসপন্স পাঠানো হচ্ছে (যাতে পেজ আটকে না থাকে)
     res.json(updatedOrder);
 
-    // ব্যাকগ্রাউন্ডে ইমেইল পাঠানো (ডাউনলোড লিংক থাকলে ইমেইলেও যুক্ত হবে)
+    // ব্যাকগ্রাউন্ডে কাস্টমারের জিমেইলে আপডেট ও ডাউনলোড লিংক পাঠানো হচ্ছে
     if (order.user?.email) {
       const linkHtml = updatedOrder.deliveryLink
-        ? `<p style="margin-top:12px;"><a href="${updatedOrder.deliveryLink}" style="background:#059669;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">📦 Download Project / Source Code</a></p>`
+        ? `<p style="margin-top:14px;"><a href="${updatedOrder.deliveryLink}" style="background:#059669;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;">📦 Download Project / Source Code</a></p>`
         : "";
 
       sendAutoEmail({
@@ -168,9 +186,9 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
-
-
-// ৬. মাল্টি-কারেন্সি SSLCommerz অনলাইন পেমেন্ট সেশন শুরু করা
+// =========================================================================
+// ৬. মাল্টি-কারেন্সি SSLCommerz অনলাইন পেমেন্ট গেটওয়ে সেশন শুরু করা
+// =========================================================================
 router.post("/sslcommerz-init", protect, async (req, res) => {
   const {
     packageName,
@@ -269,7 +287,9 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
   }
 });
 
+// =========================================================================
 // ৭. পেমেন্ট সফল হলে অর্ডার Paid আপডেট করে কাস্টমারকে ইমেইল ও অর্ডার পেজে পাঠানো
+// =========================================================================
 router.post("/ssl-success/:tranId", async (req, res) => {
   try {
     const order = await Order.findOneAndUpdate(
@@ -279,21 +299,17 @@ router.post("/ssl-success/:tranId", async (req, res) => {
     ).populate("user", "name email");
 
     if (order?.user?.email) {
-      try {
-        await sendAutoEmail({
-          to: order.user.email,
-          subject: `Payment Received & Order Confirmed (#${order._id.toString().slice(-6).toUpperCase()})`,
-          html: `
-            <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
-              <h2 style="color: #059669;">Payment Successful, ${order.user.name}!</h2>
-              <p>Your SSLCommerz payment of <strong>$${Number(order.totalPrice).toFixed(2)}</strong> is confirmed.</p>
-              <p>You can track live progress anytime from your <strong>My Orders</strong> dashboard.</p>
-            </div>
-          `,
-        });
-      } catch (emailErr) {
-        console.error("SSL Success Email Error:", emailErr.message);
-      }
+      sendAutoEmail({
+        to: order.user.email,
+        subject: `Payment Received & Order Confirmed (#${order._id.toString().slice(-6).toUpperCase()})`,
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
+            <h2 style="color: #059669;">Payment Successful, ${order.user.name}!</h2>
+            <p>Your SSLCommerz payment of <strong>$${Number(order.totalPrice).toFixed(2)}</strong> is confirmed.</p>
+            <p>You can track live progress anytime from your <strong>My Orders</strong> dashboard.</p>
+          </div>
+        `,
+      }).catch((err) => console.error("SSL Success Email Error:", err.message));
     }
   } catch (error) {
     console.error("SSL Success DB Update Error:", error);
@@ -301,7 +317,9 @@ router.post("/ssl-success/:tranId", async (req, res) => {
   res.redirect(`${frontendBase}/orders?payment=success`);
 });
 
-// ৮. পেমেন্ট ফেইল বা ক্যান্সেল হলে অসম্পূর্ণ অর্ডার ডিলিট করে কার্ট পেজে ফেরত পাঠানো
+// =========================================================================
+// ৮. পেমেন্ট ফেইল বা ক্যান্সেল হলে অসম্পূর্ণ অর্ডার মুছে কার্ট পেজে ফেরত পাঠানো
+// =========================================================================
 router.post("/ssl-fail/:tranId", async (req, res) => {
   await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(() => {});
   res.redirect(`${frontendBase}/cart?payment=failed`);

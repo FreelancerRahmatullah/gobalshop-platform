@@ -5,7 +5,7 @@ const orderSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,
-      ref: "User", // এটি ইউজার মডেলের সাথে কানেক্ট করবে
+      ref: "User",
     },
     orderItems: [
       {
@@ -18,18 +18,27 @@ const orderSchema = new mongoose.Schema(
           ref: "Product",
           required: false,
         },
-        status: { type: String, default: "Pending" },
-        deliveryLink: { type: String, default: "" },
       },
     ],
-
     paymentMethod: {
       type: String,
-      required: true, // Stripe, PayPal, or Crypto
+      required: true,
     },
     shippingAddress: {
       type: String,
-      default: "Digital / Instant Delivery",
+      default: "Digital Delivery",
+    },
+    couponCode: {
+      type: String,
+      default: "",
+    },
+    discountAmount: {
+      type: Number,
+      default: 0,
+    },
+    transactionId: {
+      type: String,
+      default: "",
     },
     paymentResult: {
       id: { type: String },
@@ -50,11 +59,14 @@ const orderSchema = new mongoose.Schema(
     paidAt: {
       type: Date,
     },
-    shippingAddress: { type: String, default: "Digital Delivery" },
     status: {
       type: String,
       required: true,
-      default: "Pending", // Pending, Processing, Delivered
+      default: "Pending", // Pending, Processing, Delivered, Cancelled
+    },
+    deliveryLink: {
+      type: String,
+      default: "", // মূল অর্ডার লেভেলে সোর্স কোড বা প্রজেক্ট ডাউনলোড লিংক
     },
     isDelivered: {
       type: Boolean,
@@ -67,7 +79,7 @@ const orderSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 module.exports = mongoose.model("Order", orderSchema);
