@@ -10,7 +10,6 @@ const defaultServices =
   Object.values(defaultServicesModule).find((val) => Array.isArray(val)) || [];
 
 export default function Services() {
-  
   useSeo({
     title: "End-to-End Web & App Engineering Services",
     description:
@@ -63,7 +62,7 @@ export default function Services() {
             : `/services/${srv._id}`;
 
           const serviceWhatsAppLink = getWhatsAppUrl(
-            `Hello GobalShop.com! I would like to discuss your "${srv.title}" service.`
+            `Hello GobalShop.com! I would like to discuss your "${srv.title}" service.`,
           );
 
           const highlights =
@@ -95,7 +94,8 @@ export default function Services() {
                     {srv.title}
                   </h3>
                   <p className="text-xs font-black text-amber-600 mt-1">
-                    Starting at ${Number(srv.startingPrice || srv.price || 299).toFixed(2)}
+                    Starting at $
+                    {Number(srv.startingPrice || srv.price || 299).toFixed(2)}
                   </p>
                 </div>
 
@@ -117,18 +117,18 @@ export default function Services() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                // কার্ডের ভেতরে WhatsApp বাটনে সরাসরি বসান:
                 <a
-                  href={serviceWhatsAppLink}
+                  href={getWhatsAppUrl(
+                    `Hello GobalShop.com! I am interested in your "${srv.title}" service.`,
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-[11px] font-black uppercase tracking-wider py-3 px-4 rounded-xl inline-flex items-center justify-center space-x-2 transition-colors shadow-2xs"
                 >
-                  <svg viewBox="0 0 32 32" fill="currentColor" className="w-4 h-4 shrink-0">
-                    <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.1 28.8l6.58-1.726a12.74 12.74 0 0 0 6.324 1.676h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054A12.716 12.716 0 0 0 16.004 3.2z" />
-                  </svg>
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>Discuss on WhatsApp</span>
                 </a>
-
                 <Link
                   to={detailPath}
                   className="bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white text-[11px] font-black uppercase tracking-wider py-3 px-4 rounded-xl inline-flex items-center justify-center space-x-1.5 transition-colors"
@@ -155,15 +155,13 @@ export default function Services() {
         <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
           <a
             href={getWhatsAppUrl(
-              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation."
+              "Hello GobalShop.com! I need a custom website, bug fix, or server migration.",
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm transition-transform hover:scale-[1.02]"
+            className="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm"
           >
-            <svg viewBox="0 0 32 32" fill="currentColor" className="w-4 h-4">
-              <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.1 28.8l6.58-1.726a12.74 12.74 0 0 0 6.324 1.676h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054A12.716 12.716 0 0 0 16.004 3.2z" />
-            </svg>
+            <WhatsAppIcon className="w-4 h-4" />
             <span>Chat on WhatsApp</span>
           </a>
 
@@ -171,11 +169,9 @@ export default function Services() {
             href={getTelegramUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#229ED9] hover:bg-[#1b8cc2] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm transition-transform hover:scale-[1.02]"
+            className="bg-[#229ED9] hover:bg-[#1b8cc2] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-            </svg>
+            <TelegramIcon className="w-4 h-4" />
             <span>Message on Telegram</span>
           </a>
         </div>
