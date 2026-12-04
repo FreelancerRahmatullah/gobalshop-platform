@@ -7,10 +7,12 @@ import { getWhatsAppUrl, getTelegramUrl } from "../utils/contactLinks";
 import { WhatsAppIcon, TelegramIcon } from "../components/SocialIcons";
 import useSeo from "../utils/useSeo";
 
+// defaultServices.js যে নামেই এক্সপোর্ট করা থাকুক না কেন, নিরাপদে অ্যারেটি নেওয়া হচ্ছে
 const defaultServices =
   Object.values(defaultServicesModule).find((val) => Array.isArray(val)) || [];
 
 export default function Services() {
+  // সার্ভিস পেজের ডাইনামিক SEO সেট করা হচ্ছে
   useSeo({
     title: "End-to-End Web & App Engineering Services",
     description:
@@ -21,6 +23,7 @@ export default function Services() {
   const { products } = useContext(AppContext);
   const banners = JSON.parse(localStorage.getItem("siteBanners") || "{}");
 
+  // ডাটাবেসে অ্যাডমিনের যোগ করা সার্ভিস থাকলে তা নেবে, নাহলে defaultServices দেখাবে
   const dbServices = Array.isArray(products)
     ? products.filter((p) => p.category === "Service" || p.isService)
     : [];
@@ -28,7 +31,7 @@ export default function Services() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-10">
-      {/* উপরের হিরো ব্যানার */}
+      {/* উপরের হিরো ব্যানার (আন্তর্জাতিক Light Enterprise স্টাইল) */}
       <div
         className="bg-gradient-to-br from-slate-50 via-white to-emerald-50/70 rounded-3xl p-8 sm:p-14 text-center border border-slate-200/90 shadow-xs space-y-4 relative overflow-hidden"
         style={
@@ -58,11 +61,13 @@ export default function Services() {
       {/* সার্ভিস কার্ড গ্রিড */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {serviceList.map((srv, idx) => {
-          const serviceKey = srv.slug || srv.id || srv._id;
+          // কখনোই যেন /services/undefined না হয় সেজন্য String(idx) ফলব্যাক রাখা হয়েছে
+          const serviceKey = srv.slug || srv.id || srv._id || String(idx);
           const detailPath = `/services/${serviceKey}`;
 
+          // প্রতিটি সার্ভিসের নাম অনুযায়ী অটোমেটিক WhatsApp মেসেজ লিংক
           const serviceWhatsAppLink = getWhatsAppUrl(
-            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`,
+            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`
           );
 
           const highlights =
@@ -76,7 +81,7 @@ export default function Services() {
 
           return (
             <div
-              key={srv._id || srv.slug || idx}
+              key={serviceKey}
               className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-6"
             >
               <div className="space-y-4">
@@ -94,8 +99,7 @@ export default function Services() {
                     {srv.title}
                   </h3>
                   <p className="text-xs font-black text-amber-600 mt-1">
-                    Starting at $
-                    {Number(srv.startingPrice || srv.price || 299).toFixed(2)}
+                    Starting at ${Number(srv.startingPrice || srv.price || 299).toFixed(2)}
                   </p>
                 </div>
 
@@ -151,10 +155,11 @@ export default function Services() {
           consultation within 30 minutes directly from our lead engineer.
         </p>
 
+        {/* অফিসিয়াল ব্র্যান্ড আইকনসহ WhatsApp ও Telegram ডাইরেক্ট বাটন */}
         <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
           <a
             href={getWhatsAppUrl(
-              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation.",
+              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation."
             )}
             target="_blank"
             rel="noopener noreferrer"
