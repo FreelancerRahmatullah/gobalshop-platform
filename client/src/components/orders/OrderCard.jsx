@@ -91,17 +91,6 @@ export default function OrderCard({ order, onCancelOrder, onReviewSuccess }) {
             </a>
           )}
 
-          {isDelivered && (
-            <button
-              type="button"
-              onClick={() => downloadOrderInvoice(order)}
-              className="bg-slate-900 hover:bg-primary text-white text-xs font-bold px-3.5 py-2 rounded-xl inline-flex items-center space-x-1.5 cursor-pointer transition-colors"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>PDF Invoice</span>
-            </button>
-          )}
-
           {/* অ্যাডমিন ডেলিভারি লিংক দিলে কাস্টমারের জন্য সবুজ Download Files বাটন দেখাবে */}
           {isDelivered && order.deliveryLink && (
             <a
