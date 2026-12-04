@@ -47,7 +47,7 @@ export default function DigitalProducts() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-8">
       {/* ১. উপরের হিরো ব্যানার (আলাদা ব্যাকগ্রাউন্ড সহ) */}
       <div
         className="bg-slate-900 rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-md"
