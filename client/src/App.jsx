@@ -22,6 +22,8 @@ import UserProfile from "./pages/UserProfile";
 import AboutUs from "./pages/AboutUs";
 import LiveHelplineChat from "./components/LiveHelplineChat";
 import ForgotPassword from "./pages/ForgotPassword";
+import NotFound from "./pages/NotFound";
+import FaqSection from "./components/FaqSection";
 
 function App() {
   return (
@@ -64,6 +66,8 @@ function App() {
               <Route path="/profile" element={<UserProfile />} />
               <Route path="/about" element={<AboutUs />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="*" element={<NotFound />} />
+              <Route path="/" element={<FaqSection />} />
               <Route
                 path="/admin"
                 element={

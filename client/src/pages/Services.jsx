@@ -6,6 +6,7 @@ import * as defaultServicesModule from "../data/defaultServices";
 import { getWhatsAppUrl, getTelegramUrl } from "../utils/contactLinks";
 import { WhatsAppIcon, TelegramIcon } from "../components/SocialIcons";
 import useSeo from "../utils/useSeo";
+import FaqSection from "../components/FaqSection";
 
 // defaultServices.js যে নামেই এক্সপোর্ট করা থাকুক না কেন, নিরাপদে অ্যারেটি নেওয়া হচ্ছে
 const defaultServices =
@@ -67,7 +68,7 @@ export default function Services() {
 
           // প্রতিটি সার্ভিসের নাম অনুযায়ী অটোমেটিক WhatsApp মেসেজ লিংক
           const serviceWhatsAppLink = getWhatsAppUrl(
-            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`
+            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`,
           );
 
           const highlights =
@@ -99,7 +100,8 @@ export default function Services() {
                     {srv.title}
                   </h3>
                   <p className="text-xs font-black text-amber-600 mt-1">
-                    Starting at ${Number(srv.startingPrice || srv.price || 299).toFixed(2)}
+                    Starting at $
+                    {Number(srv.startingPrice || srv.price || 299).toFixed(2)}
                   </p>
                 </div>
 
@@ -159,7 +161,7 @@ export default function Services() {
         <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
           <a
             href={getWhatsAppUrl(
-              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation."
+              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation.",
             )}
             target="_blank"
             rel="noopener noreferrer"
@@ -179,6 +181,7 @@ export default function Services() {
             <span>Message on Telegram</span>
           </a>
         </div>
+        <FaqSection />
       </div>
     </div>
   );

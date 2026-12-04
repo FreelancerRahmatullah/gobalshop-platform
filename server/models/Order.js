@@ -18,6 +18,8 @@ const orderSchema = new mongoose.Schema(
           ref: "Product",
           required: false,
         },
+        status: { type: String, default: "Pending" },
+        deliveryLink: { type: String, default: "" },
       },
     ],
 
