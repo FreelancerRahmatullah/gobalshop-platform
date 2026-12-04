@@ -5,14 +5,16 @@ const { protect, admin } = require("../middleware/authMiddleware");
 const SSLCommerzPayment = require("sslcommerz-lts");
 const sendAutoEmail = require("../utils/sendEmail");
 
+// SSLCommerz ও পরিবেশের (Live/Sandbox) কনফিগারেশন
 const store_id = process.env.STORE_ID || "testbox";
 const store_passwd = process.env.STORE_PASSWD || "qwerty";
 const is_live = process.env.IS_LIVE === "true";
 
-// লাইভ ও লোকাল উভয় পরিবেশে কাজ করার জন্য ডাইনামিক URL
+// লাইভ (Render/Vercel) এবং লোকাল (localhost) উভয় পরিবেশের ডাইনামিক URL
 const backendBase = process.env.BACKEND_URL || "http://localhost:5000";
 const frontendBase = process.env.FRONTEND_URL || "http://localhost:5173";
 
+// মাল্টি-কারেন্সি কনভার্সন রেট (USD বেস কারেন্সি)
 const CURRENCY_RATES = {
   USD: 1,
   EUR: 0.92,
@@ -22,12 +24,13 @@ const CURRENCY_RATES = {
   BDT: 120,
 };
 
-// ১. কাস্টমার নতুন অর্ডার তৈরি করবে (অ্যাডমিন ব্লকড)
-router.post("/orders", protect, async (req, res) => {
-  if (req.user && req.user.isAdmin) {
+// ১. কাস্টমার নতুন COD / ম্যানুয়াল অর্ডার তৈরি করবে (/orders এবং /create-order দুটোই সাপোর্ট করবে)
+router.post(["/orders", "/create-order"], protect, async (req, res) => {
+  // অ্যাডমিন বা ওনারদের অর্ডার প্লেস করা নিষিদ্ধ
+  if (req.user && (req.user.isAdmin || req.user.isOwner)) {
     return res
       .status(403)
-      .json({ message: "Admins are not allowed to place orders." });
+      .json({ message: "Admins and Owners are not allowed to place orders." });
   }
 
   const {
@@ -35,6 +38,8 @@ router.post("/orders", protect, async (req, res) => {
     paymentMethod,
     totalPrice,
     shippingAddress,
+    couponCode,
+    discountAmount,
     isPaid,
     paidAt,
   } = req.body;
@@ -50,8 +55,11 @@ router.post("/orders", protect, async (req, res) => {
       paymentMethod,
       shippingAddress: shippingAddress || "Digital Delivery",
       totalPrice,
+      couponCode: couponCode || "",
+      discountAmount: Number(discountAmount || 0),
       isPaid: isPaid || false,
       paidAt: paidAt || null,
+      status: "Pending",
     });
 
     const createdOrder = await order.save();
@@ -61,7 +69,7 @@ router.post("/orders", protect, async (req, res) => {
   }
 });
 
-// ২. লগইন করা কাস্টমারের নিজের অর্ডারগুলো দেখা (/myorders এবং /my-orders দুটোই সাপোর্ট করবে)
+// ২. লগইন করা কাস্টমারের নিজের অর্ডার তালিকা লোড করা
 router.get(["/myorders", "/my-orders"], protect, async (req, res) => {
   try {
     const orders = await Order.find({ user: req.user._id }).sort({
@@ -73,7 +81,38 @@ router.get(["/myorders", "/my-orders"], protect, async (req, res) => {
   }
 });
 
-// ৩. অ্যাডমিনের জন্য সব অর্ডার দেখা
+// ৩. কাস্টমার শুধুমাত্র নিজের Pending অর্ডারটি নিরাপদে ক্যান্সেল করতে পারবেন
+router.put("/my-orders/:id/cancel", protect, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ message: "Order not found." });
+    }
+
+    // অর্ডারটি এই কাস্টমারের নিজের অ্যাকাউন্টের কি না তা যাচাই
+    if (order.user.toString() !== req.user._id.toString()) {
+      return res
+        .status(403)
+        .json({ message: "You are not authorized to cancel this order." });
+    }
+
+    const currentStatus =
+      order.status || (order.isDelivered ? "Delivered" : "Pending");
+    if (currentStatus !== "Pending") {
+      return res
+        .status(400)
+        .json({ message: "Only Pending orders can be cancelled." });
+    }
+
+    order.status = "Cancelled";
+    const updatedOrder = await order.save();
+    res.json(updatedOrder);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// ৪. অ্যাডমিনের জন্য সব কাস্টমারের অর্ডার তালিকা লোড করা
 router.get("/orders", protect, admin, async (req, res) => {
   try {
     const orders = await Order.find({})
@@ -85,7 +124,7 @@ router.get("/orders", protect, admin, async (req, res) => {
   }
 });
 
-// ৪. অর্ডারের স্ট্যাটাস আপডেট করা ও কাস্টমারকে অটো-ইমেইল পাঠানো (Admin Only)
+// ৫. অ্যাডমিন কর্তৃক অর্ডার স্ট্যাটাস আপডেট ও কাস্টমারকে অটো-ইমেইল পাঠানো
 router.put("/orders/:id/status", protect, admin, async (req, res) => {
   const { status } = req.body;
   try {
@@ -106,6 +145,7 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
 
     const updatedOrder = await order.save();
 
+    // কাস্টমারকে স্ট্যাটাস পরিবর্তনের ইমেইল নোটিফিকেশন পাঠানো হচ্ছে
     if (order.user?.email) {
       await sendAutoEmail({
         to: order.user.email,
@@ -126,8 +166,7 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
-
-// ৫. মাল্টি-কারেন্সি SSLCommerz পেমেন্ট সেশন শুরু করা
+// ৬. মাল্টি-কারেন্সি SSLCommerz অনলাইন পেমেন্ট সেশন শুরু করা
 router.post("/sslcommerz-init", protect, async (req, res) => {
   const {
     packageName,
@@ -137,6 +176,7 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
     orderItems,
     couponCode,
     discountAmount,
+    shippingAddress,
   } = req.body;
 
   const targetCurrency = CURRENCY_RATES[selectedCurrency]
@@ -146,6 +186,7 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
     (Number(amount) * CURRENCY_RATES[targetCurrency]).toFixed(2),
   );
 
+  // স্যান্ডবক্স (টেস্ট) মোডে BDT এবং লাইভ মোডে নির্বাচিত কারেন্সি ব্যবহৃত হবে
   const finalCurrency = is_live ? targetCurrency : "BDT";
   const finalAmount = is_live
     ? convertedAmount
@@ -170,6 +211,7 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
       user: req.user._id,
       orderItems: itemsToSave,
       paymentMethod: `SSLCommerz (${targetCurrency})`,
+      shippingAddress: shippingAddress || "Digital Delivery",
       totalPrice: Number(amount),
       couponCode: couponCode || "",
       discountAmount: Number(discountAmount || 0),
@@ -219,7 +261,7 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
   }
 });
 
-// ৬. পেমেন্ট সফল হলে অর্ডার Paid আপডেট করে কাস্টমারকে ইমেইল ও অর্ডার পেজে পাঠাবে
+// ৭. পেমেন্ট সফল হলে অর্ডার Paid আপডেট করে কাস্টমারকে ইমেইল ও অর্ডার পেজে পাঠানো
 router.post("/ssl-success/:tranId", async (req, res) => {
   try {
     const order = await Order.findOneAndUpdate(
@@ -247,64 +289,15 @@ router.post("/ssl-success/:tranId", async (req, res) => {
   res.redirect(`${frontendBase}/orders?payment=success`);
 });
 
-// ৭. পেমেন্ট ফেইল বা ক্যান্সেল হলে অসম্পূর্ণ অর্ডার ডিলিট করে কার্ট পেজে ফেরত পাঠানো
+// ৮. পেমেন্ট ফেইল বা ক্যান্সেল হলে অসম্পূর্ণ অর্ডার ডিলিট করে কার্ট পেজে ফেরত পাঠানো
 router.post("/ssl-fail/:tranId", async (req, res) => {
-  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(
-    () => {},
-  );
+  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(() => {});
   res.redirect(`${frontendBase}/cart?payment=failed`);
 });
 
 router.post("/ssl-cancel/:tranId", async (req, res) => {
-  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(
-    () => {},
-  );
+  await Order.findOneAndDelete({ transactionId: req.params.tranId }).catch(() => {});
   res.redirect(`${frontendBase}/cart?payment=cancelled`);
-});
-
-// ৮. COD অর্ডার তৈরি ও কনফার্মেশন ইমেইল পাঠানো
-router.post("/create-order", protect, async (req, res) => {
-  const { orderItems, totalPrice, paymentMethod, couponCode, discountAmount } =
-    req.body;
-  try {
-    const order = new Order({
-      user: req.user._id,
-      orderItems,
-      totalPrice,
-      couponCode: couponCode || "",
-      discountAmount: Number(discountAmount || 0),
-      paymentMethod: paymentMethod || "Cash on Delivery (COD)",
-      isPaid: true,
-      paidAt: Date.now(),
-      status: "Pending",
-    });
-
-    const createdOrder = await order.save();
-
-    await sendAutoEmail({
-      to: req.user.email,
-      subject: `Order Confirmed (#${createdOrder._id
-        .toString()
-        .slice(-6)
-        .toUpperCase()}) - GobalShop.com`,
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
-          <h2 style="color: #059669;">Thank you for your order, ${req.user.name}!</h2>
-          <p>Your order <strong>#${createdOrder._id
-            .toString()
-            .slice(-6)
-            .toUpperCase()}</strong> of <strong>$${Number(totalPrice).toFixed(
-            2,
-          )}</strong> has been received and is currently <strong>Pending</strong>.</p>
-          <p>You can track live progress anytime from your <strong>My Orders</strong> dashboard.</p>
-        </div>
-      `,
-    });
-
-    res.status(201).json(createdOrder);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
 });
 
 module.exports = router;
