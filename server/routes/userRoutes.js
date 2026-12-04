@@ -69,7 +69,9 @@ router.post("/forgot-password", async (req, res) => {
     const cleanEmail = (req.body.email || "").toLowerCase().trim();
     const user = await User.findOne({ email: cleanEmail });
     if (!user) {
-      return res.status(404).json({ message: "No account found with this email." });
+      return res
+        .status(404)
+        .json({ message: "No account found with this email." });
     }
 
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
@@ -92,36 +94,37 @@ router.post("/forgot-password", async (req, res) => {
 });
 
 // নতুন যোগ করা: OTP যাচাই করে নতুন পাসওয়ার্ড সেট করা
-router.post("/reset-password", async (req, res) => {
+router.post("/forgot-password", async (req, res) => {
   try {
     const cleanEmail = (req.body.email || "").toLowerCase().trim();
-    const { otp, newPassword } = req.body;
-
-    const record = resetOtpStore.get(cleanEmail);
-    if (!record || Date.now() > record.expiresAt) {
-      return res.status(400).json({ message: "Reset code expired. Request a new one." });
-    }
-    if (record.otp !== String(otp || "").trim()) {
-      return res.status(400).json({ message: "❌ Invalid 6-digit recovery code!" });
-    }
-    if (!isStrongPassword(newPassword)) {
-      return res.status(400).json({
-        message: "Password must have 8+ chars, 1 Uppercase, 1 Lowercase & 1 Number.",
-      });
-    }
-
     const user = await User.findOne({ email: cleanEmail });
-    if (!user) return res.status(404).json({ message: "User not found." });
+    if (!user) {
+      return res
+        .status(404)
+        .json({ message: "No account found with this email." });
+    }
 
-    user.password = newPassword;
-    await user.save();
-    resetOtpStore.delete(cleanEmail);
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    resetOtpStore.set(cleanEmail, {
+      otp: otpCode,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    });
 
-    res.json({ message: "✅ Password reset successful! You can now login." });
+    await sendAutoEmail({
+      to: cleanEmail,
+      subject: `${otpCode} is your Password Reset Code - GobalShop.com`,
+      html: `<h2>Password Recovery Code: <strong>${otpCode}</strong></h2><p>Valid for 10 minutes.</p>`,
+    });
+
+    res.json({ message: `✅ 6-digit recovery code sent to ${cleanEmail}` });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Forgot Password Email Error:", error.message);
+    res
+      .status(500)
+      .json({ message: error.message || "Failed to send reset code." });
   }
 });
+
 // ২. OTP যাচাই করে নতুন অ্যাকাউন্ট তৈরি
 router.post("/verify-register", async (req, res) => {
   const { email, otp } = req.body;
@@ -316,13 +319,15 @@ router.put("/kyc-action/:id", protect, admin, async (req, res) => {
       isProfileLocked: isApproved,
       kycRejectionReason: isApproved
         ? ""
-        : (reason || "Document photo was unclear or information mismatched.").trim(),
+        : (
+            reason || "Document photo was unclear or information mismatched."
+          ).trim(),
     };
 
     const updated = await User.findByIdAndUpdate(
       req.params.id,
       { $set: updateData },
-      { new: true }
+      { new: true },
     );
 
     if (updated?.email) {
@@ -346,7 +351,9 @@ router.put("/kyc-action/:id", protect, admin, async (req, res) => {
 // ৭. শুধুমাত্র Master Owner সাব-অ্যাডমিন বানানো ও KYC পারমিশন দিতে পারবেন
 router.put("/toggle-admin/:id", protect, admin, async (req, res) => {
   if (!req.user.isOwner) {
-    return res.status(403).json({ message: "Only Site Owner can manage admins." });
+    return res
+      .status(403)
+      .json({ message: "Only Site Owner can manage admins." });
   }
   try {
     const target = await User.findById(req.params.id);
@@ -368,7 +375,9 @@ router.put("/toggle-admin/:id", protect, admin, async (req, res) => {
 
 router.put("/toggle-kyc-permission/:id", protect, admin, async (req, res) => {
   if (!req.user.isOwner) {
-    return res.status(403).json({ message: "Only Site Owner can change KYC permissions." });
+    return res
+      .status(403)
+      .json({ message: "Only Site Owner can change KYC permissions." });
   }
   try {
     const target = await User.findById(req.params.id);
