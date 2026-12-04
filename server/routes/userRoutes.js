@@ -16,6 +16,7 @@ const generateToken = (id, sessionId) => {
 };
 
 const otpStore = new Map();
+const resetOtpStore = new Map(); // পাসওয়ার্ড রিকভারি OTP সংরক্ষণের জন্য
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -62,6 +63,65 @@ router.post("/send-otp", async (req, res) => {
   }
 });
 
+// নতুন যোগ করা: পাসওয়ার্ড ভুলে গেলে ৬ সংখ্যার রিকভারি OTP পাঠানো
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const cleanEmail = (req.body.email || "").toLowerCase().trim();
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user) {
+      return res.status(404).json({ message: "No account found with this email." });
+    }
+
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    resetOtpStore.set(cleanEmail, {
+      otp: otpCode,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    });
+
+    await transporter.sendMail({
+      from: `"GobalShop.com Security" <${process.env.EMAIL_USER}>`,
+      to: cleanEmail,
+      subject: `${otpCode} is your Password Reset Code - GobalShop.com`,
+      html: `<h2>Password Recovery Code: <strong>${otpCode}</strong></h2><p>Valid for 10 minutes.</p>`,
+    });
+
+    res.json({ message: `✅ 6-digit recovery code sent to ${cleanEmail}` });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to send reset code." });
+  }
+});
+
+// নতুন যোগ করা: OTP যাচাই করে নতুন পাসওয়ার্ড সেট করা
+router.post("/reset-password", async (req, res) => {
+  try {
+    const cleanEmail = (req.body.email || "").toLowerCase().trim();
+    const { otp, newPassword } = req.body;
+
+    const record = resetOtpStore.get(cleanEmail);
+    if (!record || Date.now() > record.expiresAt) {
+      return res.status(400).json({ message: "Reset code expired. Request a new one." });
+    }
+    if (record.otp !== String(otp || "").trim()) {
+      return res.status(400).json({ message: "❌ Invalid 6-digit recovery code!" });
+    }
+    if (!isStrongPassword(newPassword)) {
+      return res.status(400).json({
+        message: "Password must have 8+ chars, 1 Uppercase, 1 Lowercase & 1 Number.",
+      });
+    }
+
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user) return res.status(404).json({ message: "User not found." });
+
+    user.password = newPassword;
+    await user.save();
+    resetOtpStore.delete(cleanEmail);
+
+    res.json({ message: "✅ Password reset successful! You can now login." });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 // ২. OTP যাচাই করে নতুন অ্যাকাউন্ট তৈরি
 router.post("/verify-register", async (req, res) => {
   const { email, otp } = req.body;
@@ -247,28 +307,34 @@ router.get("/all-kyc", protect, admin, async (req, res) => {
   }
 });
 
-router.put('/kyc-action/:id', protect, admin, async (req, res) => {
+router.put("/kyc-action/:id", protect, admin, async (req, res) => {
   const { action, reason } = req.body;
   try {
-    const isApproved = action === 'verified';
+    const isApproved = action === "verified";
     const updateData = {
       kycStatus: action,
       isProfileLocked: isApproved,
-      kycRejectionReason: isApproved ? '' : (reason || 'Document photo was unclear or information mismatched.').trim(),
+      kycRejectionReason: isApproved
+        ? ""
+        : (reason || "Document photo was unclear or information mismatched.").trim(),
     };
 
-    const updated = await User.findByIdAndUpdate(req.params.id, { $set: updateData }, { new: true });
+    const updated = await User.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true }
+    );
 
     if (updated?.email) {
-      await sendAutoEmail({
+      sendAutoEmail({
         to: updated.email,
         subject: isApproved
-          ? '✅ Identity Verified - GobalShop.com'
-          : '⚠️ Action Required: Identity Verification Rejected - GobalShop.com',
+          ? "Identity Verified! - GobalShop.com"
+          : "KYC Verification Update - GobalShop.com",
         html: isApproved
-          ? `<h2>Congratulations, ${updated.name}!</h2><p>Your identity has been <strong>Verified & Approved</strong> on GobalShop.com.</p>`
-          : `<h2>Verification Update Required</h2><p>Hello <strong>${updated.name}</strong>, your KYC was rejected.</p><p><strong>Reason:</strong> ${updateData.kycRejectionReason}</p><p>Please visit your Profile page to fix this and re-submit.</p>`,
-      });
+          ? `<h2>Congratulations ${updated.name}!</h2><p>Your identity document has been verified.</p>`
+          : `<h2>Action Required, ${updated.name}</h2><p>Your KYC submission was declined. Reason: <strong>${updateData.kycRejectionReason}</strong></p>`,
+      }).catch((err) => console.error("KYC Email Error:", err.message));
     }
 
     res.json(updated);
@@ -277,42 +343,40 @@ router.put('/kyc-action/:id', protect, admin, async (req, res) => {
   }
 });
 
-// ৭. শুধুমাত্র Owner-এর জন্য Admin ও KYC পারমিশন কন্ট্রোল রাউটসমূহ
-const ownerOnly = (req, res, next) => {
-  if (req.user && req.user.isOwner) return next();
-  res.status(403).json({ message: "👑 Access Denied: Owner privileges required!" });
-};
-
-router.put("/toggle-admin/:id", protect, ownerOnly, async (req, res) => {
+// ৭. শুধুমাত্র Master Owner সাব-অ্যাডমিন বানানো ও KYC পারমিশন দিতে পারবেন
+router.put("/toggle-admin/:id", protect, admin, async (req, res) => {
+  if (!req.user.isOwner) {
+    return res.status(403).json({ message: "Only Site Owner can manage admins." });
+  }
   try {
-    const targetUser = await User.findById(req.params.id);
-    if (!targetUser) return res.status(404).json({ message: "User not found" });
-    if (targetUser.isOwner)
-      return res.status(400).json({ message: "Cannot modify Site Owner!" });
-
-    targetUser.isAdmin = !targetUser.isAdmin;
-    await targetUser.save();
+    const target = await User.findById(req.params.id);
+    if (!target || target.isOwner) {
+      return res.status(400).json({ message: "Cannot modify Site Owner." });
+    }
+    target.isAdmin = !target.isAdmin;
+    if (!target.isAdmin) target.canVerifyKyc = false;
+    await target.save();
     res.json({
-      message: `${targetUser.name} is now ${
-        targetUser.isAdmin ? "an Admin" : "a Regular User"
-      }.`,
+      message: target.isAdmin
+        ? `${target.name} is now an Admin.`
+        : `Admin access removed from ${target.name}.`,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-router.put("/toggle-kyc-permission/:id", protect, ownerOnly, async (req, res) => {
+router.put("/toggle-kyc-permission/:id", protect, admin, async (req, res) => {
+  if (!req.user.isOwner) {
+    return res.status(403).json({ message: "Only Site Owner can change KYC permissions." });
+  }
   try {
-    const targetUser = await User.findById(req.params.id);
-    if (!targetUser) return res.status(404).json({ message: "User not found" });
-
-    targetUser.canVerifyKyc = !targetUser.canVerifyKyc;
-    await targetUser.save();
+    const target = await User.findById(req.params.id);
+    if (!target) return res.status(404).json({ message: "User not found." });
+    target.canVerifyKyc = !target.canVerifyKyc;
+    await target.save();
     res.json({
-      message: `KYC permission ${
-        targetUser.canVerifyKyc ? "enabled" : "disabled"
-      } for ${targetUser.name}.`,
+      message: `KYC verification permission ${target.canVerifyKyc ? "granted to" : "revoked from"} ${target.name}.`,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
