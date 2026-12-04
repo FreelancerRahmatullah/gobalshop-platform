@@ -4,7 +4,9 @@ import { ArrowRight, CheckCircle2, Code2 } from "lucide-react";
 import { AppContext } from "../context/AppContext";
 import * as defaultServicesModule from "../data/defaultServices";
 import { getWhatsAppUrl, getTelegramUrl } from "../utils/contactLinks";
+import { WhatsAppIcon, TelegramIcon } from "../components/SocialIcons";
 import useSeo from "../utils/useSeo";
+
 
 const defaultServices =
   Object.values(defaultServicesModule).find((val) => Array.isArray(val)) || [];
