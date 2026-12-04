@@ -24,7 +24,7 @@ const CURRENCY_RATES = {
   BDT: 120,
 };
 
-// ১. কাস্টমার নতুন COD / ম্যানুয়াল অর্ডার তৈরি করবে (/orders এবং /create-order দুটোই সাপোর্ট করবে)
+// ১. কাস্টমার নতুন COD / ম্যানুয়াল অর্ডার তৈরি করবে
 router.post(["/orders", "/create-order"], protect, async (req, res) => {
   // অ্যাডমিন বা ওনারদের অর্ডার প্লেস করা নিষিদ্ধ
   if (req.user && (req.user.isAdmin || req.user.isOwner)) {
@@ -68,7 +68,6 @@ router.post(["/orders", "/create-order"], protect, async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
-
 // ২. লগইন করা কাস্টমারের নিজের অর্ডার তালিকা লোড করা
 router.get(["/myorders", "/my-orders"], protect, async (req, res) => {
   try {
@@ -89,7 +88,7 @@ router.put("/my-orders/:id/cancel", protect, async (req, res) => {
       return res.status(404).json({ message: "Order not found." });
     }
 
-    // অর্ডারটি এই কাস্টমারের নিজের অ্যাকাউন্টের কি না তা যাচাই
+    // অর্ডারটি এই কাস্টমারের নিজের অ্যাকাউন্টের কি না তা যাচাই করা হচ্ছে
     if (order.user.toString() !== req.user._id.toString()) {
       return res
         .status(403)
@@ -130,7 +129,7 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id).populate(
       "user",
-      "name email",
+      "name email"
     );
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
@@ -145,20 +144,24 @@ router.put("/orders/:id/status", protect, admin, async (req, res) => {
 
     const updatedOrder = await order.save();
 
-    // কাস্টমারকে স্ট্যাটাস পরিবর্তনের ইমেইল নোটিফিকেশন পাঠানো হচ্ছে
+    // কাস্টমারকে স্ট্যাটাস পরিবর্তনের ইমেইল নোটিফিকেশন পাঠানো হচ্ছে (নিরাপদ try-catch সহ)
     if (order.user?.email) {
-      await sendAutoEmail({
-        to: order.user.email,
-        subject: `Order Status Updated: ${status} - GobalShop.com`,
-        html: `
-          <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
-            <h2 style="color: #0f172a;">Order Update: ${status}</h2>
-            <p>Hello <strong>${order.user.name}</strong>,</p>
-            <p>Your order <strong>#${order._id.toString().slice(-6).toUpperCase()}</strong> status has been updated to <strong style="color: #059669;">${status}</strong>.</p>
-            ${status === "Delivered" ? "<p>🎉 Your project/asset is now ready! Log in to <strong>My Orders</strong> to download your official PDF Invoice and leave a review.</p>" : ""}
-          </div>
-        `,
-      });
+      try {
+        await sendAutoEmail({
+          to: order.user.email,
+          subject: `Order Status Updated: ${status} - GobalShop.com`,
+          html: `
+            <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
+              <h2 style="color: #0f172a;">Order Update: ${status}</h2>
+              <p>Hello <strong>${order.user.name}</strong>,</p>
+              <p>Your order <strong>#${order._id.toString().slice(-6).toUpperCase()}</strong> status has been updated to <strong style="color: #059669;">${status}</strong>.</p>
+              ${status === "Delivered" ? "<p>🎉 Your project/asset is now ready! Log in to <strong>My Orders</strong> to download your official PDF Invoice and leave a review.</p>" : ""}
+            </div>
+          `,
+        });
+      } catch (emailErr) {
+        console.error("Status Update Email Error:", emailErr.message);
+      }
     }
 
     res.json(updatedOrder);
@@ -183,7 +186,7 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
     ? selectedCurrency
     : "USD";
   const convertedAmount = Number(
-    (Number(amount) * CURRENCY_RATES[targetCurrency]).toFixed(2),
+    (Number(amount) * CURRENCY_RATES[targetCurrency]).toFixed(2)
   );
 
   // স্যান্ডবক্স (টেস্ট) মোডে BDT এবং লাইভ মোডে নির্বাচিত কারেন্সি ব্যবহৃত হবে
@@ -267,21 +270,25 @@ router.post("/ssl-success/:tranId", async (req, res) => {
     const order = await Order.findOneAndUpdate(
       { transactionId: req.params.tranId },
       { isPaid: true, paidAt: Date.now() },
-      { new: true },
+      { new: true }
     ).populate("user", "name email");
 
     if (order?.user?.email) {
-      await sendAutoEmail({
-        to: order.user.email,
-        subject: `Payment Received & Order Confirmed (#${order._id.toString().slice(-6).toUpperCase()})`,
-        html: `
-          <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
-            <h2 style="color: #059669;">Payment Successful, ${order.user.name}!</h2>
-            <p>Your SSLCommerz payment of <strong>$${Number(order.totalPrice).toFixed(2)}</strong> is confirmed.</p>
-            <p>You can track live progress anytime from your <strong>My Orders</strong> dashboard.</p>
-          </div>
-        `,
-      });
+      try {
+        await sendAutoEmail({
+          to: order.user.email,
+          subject: `Payment Received & Order Confirmed (#${order._id.toString().slice(-6).toUpperCase()})`,
+          html: `
+            <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
+              <h2 style="color: #059669;">Payment Successful, ${order.user.name}!</h2>
+              <p>Your SSLCommerz payment of <strong>$${Number(order.totalPrice).toFixed(2)}</strong> is confirmed.</p>
+              <p>You can track live progress anytime from your <strong>My Orders</strong> dashboard.</p>
+            </div>
+          `,
+        });
+      } catch (emailErr) {
+        console.error("SSL Success Email Error:", emailErr.message);
+      }
     }
   } catch (error) {
     console.error("SSL Success DB Update Error:", error);

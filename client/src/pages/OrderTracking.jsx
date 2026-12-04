@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate } from "react-router-dom";
 import { Package, ChevronLeft, ChevronRight } from "lucide-react";
 import { AppContext } from "../context/AppContext";
 import API from "../utils/api";
@@ -9,6 +9,7 @@ import useSeo from "../utils/useSeo";
 const ORDERS_PER_PAGE = 5;
 
 export default function OrderTracking() {
+  // পেজের SEO টাইটেল ও বিবরণ সেট করা হচ্ছে
   useSeo({
     title: "My Orders & Live Delivery Tracker",
     description:
@@ -22,6 +23,7 @@ export default function OrderTracking() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
 
+  // কাস্টমারের নিজের সব অর্ডার ডাটাবেস থেকে নিয়ে আসা হচ্ছে
   const fetchMyOrders = async () => {
     try {
       const { data } = await API.get("/payments/my-orders");
@@ -33,48 +35,70 @@ export default function OrderTracking() {
     }
   };
 
+  // পেমেন্ট সাকসেস রিডাইরেক্ট চেক ও অর্ডার লোড
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("payment") === "success") {
       clearCart?.();
       showToast?.(
         "Payment successful! Your order has been confirmed.",
-        "success",
+        "success"
       );
       window.history.replaceState({}, document.title, "/orders");
     }
 
-    if (user) fetchMyOrders();
+    if (user && !user.isAdmin && !user.isOwner) {
+      fetchMyOrders();
+    }
   }, [user]);
 
-   const handleCancelOrder = async (orderId) => {
-    if (!window.confirm('Are you sure you want to cancel this pending order?')) return;
+  // কাস্টমার শুধুমাত্র নিজের Pending অর্ডার ক্যান্সেল করতে পারবেন
+  const handleCancelOrder = async (orderId) => {
+    if (!window.confirm("Are you sure you want to cancel this pending order?"))
+      return;
     try {
       await API.put(`/payments/my-orders/${orderId}/cancel`);
-      showToast?.('Order cancelled successfully.', 'error');
+      showToast?.("Order cancelled successfully.", "error");
       fetchMyOrders();
     } catch (error) {
-      showToast?.(error.response?.data?.message || 'Could not cancel order.', 'error');
+      showToast?.(
+        error.response?.data?.message || "Could not cancel order.",
+        "error"
+      );
     }
   };
 
+  // প্রতিটি স্ট্যাটাসে কয়টি করে অর্ডার আছে তা গণনা করা হচ্ছে
+  const orderCounts = {
+    All: orders.length,
+    Pending: orders.filter(
+      (o) => (o.status || "Pending") === "Pending" && !o.isDelivered
+    ).length,
+    Processing: orders.filter((o) => o.status === "Processing").length,
+    Delivered: orders.filter(
+      (o) => o.status === "Delivered" || o.isDelivered
+    ).length,
+  };
+
+  // সিলেক্ট করা ট্যাব অনুযায়ী অর্ডার ফিল্টার
   const filteredOrders = orders.filter((o) => {
     const st = o.status || (o.isDelivered ? "Delivered" : "Pending");
     return statusFilter === "All" || st === statusFilter;
   });
 
+  // পেজিনেশন হিসাব
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredOrders.length / ORDERS_PER_PAGE),
+    Math.ceil(filteredOrders.length / ORDERS_PER_PAGE)
   );
   const safePage = Math.min(currentPage, totalPages);
   const startIndex = (safePage - 1) * ORDERS_PER_PAGE;
   const paginatedOrders = filteredOrders.slice(
     startIndex,
-    startIndex + ORDERS_PER_PAGE,
+    startIndex + ORDERS_PER_PAGE
   );
 
-
+  // Admin বা Owner হলে সরাসরি Admin Panel-এ পাঠিয়ে দেবে
   if (user?.isAdmin || user?.isOwner) {
     return <Navigate to="/admin" replace />;
   }
@@ -92,10 +116,17 @@ export default function OrderTracking() {
     );
   }
 
+  const filterTabs = [
+    { key: "All", label: "All", count: orderCounts.All },
+    { key: "Pending", label: "Pending", count: orderCounts.Pending },
+    { key: "Processing", label: "Processing", count: orderCounts.Processing },
+    { key: "Delivered", label: "Delivered", count: orderCounts.Delivered },
+  ];
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      {/* হেডার ও স্ট্যাটাস ফিল্টার */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* হেডার ও লাইভ সংখ্যাসহ স্ট্যাটাস ফিল্টার ট্যাব */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center">
             <Package className="w-6 h-6 text-primary mr-2.5" />
@@ -107,24 +138,36 @@ export default function OrderTracking() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {["All", "Pending", "Processing", "Delivered"].map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => {
-                setStatusFilter(tab);
-                setCurrentPage(1);
-              }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
-                statusFilter === tab
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2">
+          {filterTabs.map((tab) => {
+            const isActive = statusFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(tab.key);
+                  setCurrentPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all inline-flex items-center space-x-1.5 ${
+                  isActive
+                    ? "bg-slate-900 text-white shadow-2xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-white text-slate-800 border border-slate-200/80"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -155,7 +198,7 @@ export default function OrderTracking() {
               onReviewSuccess={() =>
                 showToast?.(
                   "Thank you! Your verified review has been published.",
-                  "success",
+                  "success"
                 )
               }
             />

@@ -1,17 +1,39 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ShoppingCart, User, LogOut, Shield, Package, Crown, Menu, X } from 'lucide-react';
 import { AppContext } from '../context/AppContext';
+import API from '../utils/api';
 
 export default function Navbar() {
   const { user, cartItems, logout } = useContext(AppContext);
   const [logoError, setLogoError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeOrderCount, setActiveOrderCount] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
 
   const totalQty = cartItems.reduce((acc, item) => acc + (item.qty || 1), 0);
   const isStaff = Boolean(user?.isAdmin || user?.isOwner);
+
+  // কাস্টমারের চলমান (Pending + Processing) অর্ডারের সংখ্যা বাইরে থেকে দেখানোর জন্য ফেচ করা হচ্ছে
+  useEffect(() => {
+    const fetchActiveCount = async () => {
+      if (!user || isStaff) return;
+      try {
+        const { data } = await API.get('/payments/my-orders');
+        if (Array.isArray(data)) {
+          const active = data.filter((o) => {
+            const st = o.status || (o.isDelivered ? 'Delivered' : 'Pending');
+            return st === 'Pending' || st === 'Processing';
+          }).length;
+          setActiveOrderCount(active);
+        }
+      } catch {
+        // নীরব এরর হ্যান্ডলিং
+      }
+    };
+    fetchActiveCount();
+  }, [user, isStaff, location.pathname]);
 
   const handleLogout = () => {
     setMobileMenuOpen(false);
@@ -59,7 +81,7 @@ export default function Navbar() {
           <Link to="/about" className={navItemClass('/about')}>About Us</Link>
         </div>
 
-        {/* ডান পাশে: স্পষ্ট Role Badge ও Control Panel */}
+        {/* ডান পাশে: Role Badge ও Control Panel */}
         <div className="flex items-center space-x-2 sm:space-x-3">
           {!isStaff && (
             <Link
@@ -79,6 +101,7 @@ export default function Navbar() {
 
           {user ? (
             <>
+              {/* বাইরে থেকেই চলমান অর্ডারের সংখ্যা দেখানোর ব্যাজসহ My Orders বাটন */}
               {!isStaff && (
                 <Link
                   to="/orders"
@@ -88,10 +111,15 @@ export default function Navbar() {
                 >
                   <Package className="w-3.5 h-3.5 text-primary" />
                   <span>My Orders</span>
+                  {activeOrderCount > 0 && (
+                    <span className="bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
+                      {activeOrderCount}
+                    </span>
+                  )}
                 </Link>
               )}
 
-              {/* ইউজারের নাম + স্পষ্ট রোল ব্যাজ (Owner / Admin / Customer) */}
+              {/* ইউজারের নাম + রোল ব্যাজ */}
               <Link
                 to="/profile"
                 className={`hidden sm:inline-flex items-center space-x-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border max-w-[210px] ${
@@ -165,7 +193,9 @@ export default function Navbar() {
           {user && (
             <div className="pt-2 border-t border-slate-100 space-y-2">
               {!isStaff && (
-                <Link to="/orders" onClick={() => setMobileMenuOpen(false)} className={navItemClass('/orders')}>📦 My Orders</Link>
+                <Link to="/orders" onClick={() => setMobileMenuOpen(false)} className={navItemClass('/orders')}>
+                  📦 My Orders {activeOrderCount > 0 ? `(${activeOrderCount} Active)` : ''}
+                </Link>
               )}
               <Link to="/profile" onClick={() => setMobileMenuOpen(false)} className={navItemClass('/profile')}>
                 👤 {user.name} ({user.isOwner ? 'Owner' : user.isAdmin ? 'Admin' : 'Customer'})
