@@ -20,34 +20,33 @@ const app = express();
 app.set("trust proxy", 1);
 
 // ১. হাই-সিকিউরিটি CORS
+// ১. স্মার্ট ও নিরাপদ CORS কনফিগারেশন (Vercel ডোমেইন + SSLCommerz কলব্যাক সাপোর্ট)
 const allowedOrigins = [
   "http://localhost:5173",
   "https://vercel.app",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
-// পেমেন্ট গেটওয়ে (SSLCommerz) কলব্যাক ও সাধারণ ফ্রন্টএন্ড রিকোয়েস্টের জন্য স্মার্ট CORS
-app.use((req, res, next) => {
-  // SSLCommerz পেমেন্ট সাকসেস, ফেইল, ক্যান্সেল ও IPN কলব্যাকের জন্য CORS উন্মুক্ত রাখা হলো
-  if (
-    req.path.startsWith("/api/payments/ssl-") ||
-    req.path === "/api/payments/ipn"
-  ) {
-    return cors({ origin: true, credentials: true })(req, res, next);
-  }
+const corsOptions = {
+  origin: function (origin, callback) {
+    // 1. Postman, সার্ভার-টু-সার্ভার বা SSLCommerz কলব্যাক (যেখানে origin থাকে না বা sslcommerz থেকে আসে)
+    if (!origin || origin.includes("sslcommerz.com")) {
+      return callback(null, true);
+    }
+    // 2. অনুমোদিত ডোমেইন বা যেকোনো *.vercel.app প্রিভিউ ডোমেইন অনুমোদন
+    if (allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+      return callback(null, true);
+    }
+    return callback(new Error("🛡️ Blocked by CORS Firewall"));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
 
-  // বাকি সব API রাউটের জন্য কঠোর CORS ফায়ারওয়াল চালু থাকবে
-  return cors({
-    origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("🛡️ Blocked by CORS Firewall"));
-      }
-    },
-    credentials: true,
-  })(req, res, next);
-});
+// ব্রাউজারের প্রি-ফ্লাইট (OPTIONS) ও সব API রিকোয়েস্টের জন্য CORS সক্রিয় করা হলো
+app.use(cors(corsOptions));
+
 // ২. বডি পার্সার (50MB লিমিট)
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
