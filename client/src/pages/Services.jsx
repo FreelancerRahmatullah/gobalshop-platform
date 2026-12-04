@@ -7,7 +7,6 @@ import { getWhatsAppUrl, getTelegramUrl } from "../utils/contactLinks";
 import { WhatsAppIcon, TelegramIcon } from "../components/SocialIcons";
 import useSeo from "../utils/useSeo";
 
-
 const defaultServices =
   Object.values(defaultServicesModule).find((val) => Array.isArray(val)) || [];
 
@@ -64,7 +63,7 @@ export default function Services() {
             : `/services/${srv._id}`;
 
           const serviceWhatsAppLink = getWhatsAppUrl(
-            `Hello GobalShop.com! I would like to discuss your "${srv.title}" service.`,
+            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`
           );
 
           const highlights =
@@ -96,8 +95,7 @@ export default function Services() {
                     {srv.title}
                   </h3>
                   <p className="text-xs font-black text-amber-600 mt-1">
-                    Starting at $
-                    {Number(srv.startingPrice || srv.price || 299).toFixed(2)}
+                    Starting at ${Number(srv.startingPrice || srv.price || 299).toFixed(2)}
                   </p>
                 </div>
 
@@ -118,12 +116,10 @@ export default function Services() {
                 </ul>
               </div>
 
+              {/* কার্ডের অ্যাকশন বাটন দুটি পাশাপাশি সাজানো */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                // কার্ডের ভেতরে WhatsApp বাটনে সরাসরি বসান:
                 <a
-                  href={getWhatsAppUrl(
-                    `Hello GobalShop.com! I am interested in your "${srv.title}" service.`,
-                  )}
+                  href={serviceWhatsAppLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-[11px] font-black uppercase tracking-wider py-3 px-4 rounded-xl inline-flex items-center justify-center space-x-2 transition-colors shadow-2xs"
@@ -131,6 +127,7 @@ export default function Services() {
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>Discuss on WhatsApp</span>
                 </a>
+
                 <Link
                   to={detailPath}
                   className="bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white text-[11px] font-black uppercase tracking-wider py-3 px-4 rounded-xl inline-flex items-center justify-center space-x-1.5 transition-colors"
@@ -157,11 +154,11 @@ export default function Services() {
         <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
           <a
             href={getWhatsAppUrl(
-              "Hello GobalShop.com! I need a custom website, bug fix, or server migration.",
+              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation."
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm"
+            className="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm transition-transform hover:scale-[1.02]"
           >
             <WhatsAppIcon className="w-4 h-4" />
             <span>Chat on WhatsApp</span>
@@ -171,7 +168,7 @@ export default function Services() {
             href={getTelegramUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#229ED9] hover:bg-[#1b8cc2] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm"
+            className="bg-[#229ED9] hover:bg-[#1b8cc2] text-white text-xs font-black px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 shadow-sm transition-transform hover:scale-[1.02]"
           >
             <TelegramIcon className="w-4 h-4" />
             <span>Message on Telegram</span>
