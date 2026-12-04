@@ -1,7 +1,7 @@
 import React from "react";
-import { Star } from "lucide-react";
+import { Star, Trash2 } from "lucide-react";
 
-export default function OwnerSupportRatingsCard({ ratings = [] }) {
+export default function OwnerSupportRatingsCard({ ratings = [], onDeleteRating }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
       <h2 className="text-base font-black text-slate-900 flex items-center border-b border-slate-100 pb-4">
@@ -26,19 +26,32 @@ export default function OwnerSupportRatingsCard({ ratings = [] }) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-black text-slate-900">
-                  Handled by:{" "}
-                  <span className="text-primary">{r.adminName}</span>
+                  Handled by: <span className="text-primary">{r.adminName}</span>
                 </span>
 
-                {r.isAutoRated ? (
-                  <span className="bg-slate-200 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full">
-                    🤖 Auto Rating
-                  </span>
-                ) : (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">
-                    👤 Customer Rated
-                  </span>
-                )}
+                <div className="flex items-center space-x-1.5">
+                  {r.isAutoRated ? (
+                    <span className="bg-slate-200 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full">
+                      🤖 Auto Rating
+                    </span>
+                  ) : (
+                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">
+                      👤 Customer Rated
+                    </span>
+                  )}
+
+                  {/* সাপোর্ট রেটিং ডিলিট বাটন */}
+                  {onDeleteRating && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteRating(r._id)}
+                      className="p-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 cursor-pointer transition-colors"
+                      title="Delete this rating"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="text-xs font-black text-amber-500">

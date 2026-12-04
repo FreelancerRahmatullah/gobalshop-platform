@@ -1,8 +1,7 @@
 import React from "react";
-import { ShoppingBag, Star } from "lucide-react";
+import { ShoppingBag, Star, Trash2 } from "lucide-react";
 
-export default function OwnerProductReviewsCard({ productReviews = [] }) {
-  // গড় প্রোডাক্ট রেটিং হিসাব
+export default function OwnerProductReviewsCard({ productReviews = [], onDeleteReview }) {
   const avgRating =
     productReviews.length > 0
       ? (
@@ -40,24 +39,35 @@ export default function OwnerProductReviewsCard({ productReviews = [] }) {
                 <span className="text-xs font-black text-slate-900 truncate">
                   {rev.productTitle}
                 </span>
-                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">
-                  ✅ Verified Buyer
-                </span>
+
+                <div className="flex items-center space-x-1.5 shrink-0">
+                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">
+                    ✅ Verified
+                  </span>
+
+                  {/* অপ্রাসঙ্গিক বা খারাপ রিভিউ ডিলিট বাটন */}
+                  {onDeleteReview && rev._id && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteReview(rev.productId, rev._id)}
+                      className="p-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 cursor-pointer transition-colors"
+                      title="Delete this review"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="text-xs font-black text-amber-500">
                 {"⭐".repeat(Number(rev.rating || 5))} ({rev.rating}/5)
               </div>
 
-              <p className="text-xs text-slate-700 italic">
-                "{rev.comment}"
-              </p>
+              <p className="text-xs text-slate-700 italic">"{rev.comment}"</p>
 
               <p className="text-[10px] text-slate-400">
                 Buyer: <strong className="text-slate-600">{rev.name}</strong> •{" "}
-                {rev.createdAt
-                  ? new Date(rev.createdAt).toLocaleDateString()
-                  : "Verified Order"}
+                {rev.createdAt ? new Date(rev.createdAt).toLocaleDateString() : "Verified Order"}
               </p>
             </div>
           ))}

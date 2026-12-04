@@ -259,6 +259,33 @@ router.delete('/:id/reviews/:reviewId', protect, admin, async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
+// অ্যাডমিন বা ওনার কর্তৃক যেকোনো প্রোডাক্ট রিভিউ ডিলিট করা ও গড় রেটিং পুনর্গণনা
+router.delete("/:id/reviews/:reviewId", protect, admin, async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found." });
+    }
+
+    // নির্দিষ্ট রিভিউটি ফিল্টার করে বাদ দেওয়া হচ্ছে
+    product.reviews = product.reviews.filter(
+      (r) => String(r._id) !== String(req.params.reviewId)
+    );
+
+    // অবশিষ্ট রিভিউ অনুযায়ী নতুন গড় রেটিং ও সংখ্যা আপডেট
+    product.numReviews = product.reviews.length;
+    product.rating =
+      product.reviews.length > 0
+        ? product.reviews.reduce((acc, item) => item.rating + acc, 0) /
+          product.reviews.length
+        : 5;
+
+    await product.save();
+    res.json({ message: "Review deleted successfully." });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 
 module.exports = router;

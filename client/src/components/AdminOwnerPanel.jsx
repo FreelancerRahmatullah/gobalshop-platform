@@ -24,12 +24,13 @@ export default function AdminOwnerPanel() {
       setUsers(Array.isArray(usersRes.data) ? usersRes.data : []);
       setRatings(Array.isArray(ratingsRes.data) ? ratingsRes.data : []);
 
-      // সব প্রোডাক্ট ও সার্ভিসের রিভিউগুলো একত্র করে নতুন থেকে পুরানো ক্রমে সাজানো হচ্ছে
+      // সব প্রোডাক্ট ও সার্ভিসের রিভিউগুলো একত্র করে productId সহ সাজানো হচ্ছে
       const allProducts = Array.isArray(productsRes.data) ? productsRes.data : [];
       const flattenedReviews = allProducts
         .flatMap((prod) =>
           (prod.reviews || []).map((rev) => ({
             ...rev,
+            productId: prod._id,
             productTitle: prod.title,
           }))
         )
@@ -44,6 +45,30 @@ export default function AdminOwnerPanel() {
   useEffect(() => {
     loadData();
   }, []);
+
+  // প্রোডাক্ট বা সার্ভিস রিভিউ ডিলিট করার ফাংশন
+  const handleDeleteProductReview = async (productId, reviewId) => {
+    if (!window.confirm("Are you sure you want to permanently delete this review?")) return;
+    try {
+      await API.delete(`/products/${productId}/reviews/${reviewId}`);
+      showToast?.("Product review deleted successfully.", "success");
+      loadData();
+    } catch (error) {
+      showToast?.(error.response?.data?.message || "Failed to delete review.", "error");
+    }
+  };
+
+  // হেল্পলাইন সাপোর্ট রেটিং ডিলিট করার ফাংশন
+  const handleDeleteSupportRating = async (ratingId) => {
+    if (!window.confirm("Are you sure you want to delete this support rating?")) return;
+    try {
+      await API.delete(`/chat/support-ratings/${ratingId}`);
+      showToast?.("Support rating deleted successfully.", "success");
+      loadData();
+    } catch (error) {
+      showToast?.(error.response?.data?.message || "Failed to delete rating.", "error");
+    }
+  };
 
   // সাব-অ্যাডমিন নিয়োগ বা বাতিল করার ফাংশন
   const handleToggleAdmin = async (targetUser) => {
@@ -78,11 +103,17 @@ export default function AdminOwnerPanel() {
 
   return (
     <div className="space-y-6">
-      {/* ১. প্রোডাক্ট ও সার্ভিসে কাস্টমারদের দেওয়া রেটিং ও রিভিউ */}
-      <OwnerProductReviewsCard productReviews={productReviews} />
+      {/* ১. প্রোডাক্ট ও সার্ভিসে কাস্টমারদের দেওয়া রেটিং ও রিভিউ (ডিলিট বাটনসহ) */}
+      <OwnerProductReviewsCard
+        productReviews={productReviews}
+        onDeleteReview={handleDeleteProductReview}
+      />
 
-      {/* ২. লাইভ হেল্পলাইন সাপোর্ট রেটিং */}
-      <OwnerSupportRatingsCard ratings={ratings} />
+      {/* ২. লাইভ হেল্পলাইন সাপোর্ট রেটিং (ডিলিট বাটনসহ) */}
+      <OwnerSupportRatingsCard
+        ratings={ratings}
+        onDeleteRating={handleDeleteSupportRating}
+      />
 
       {/* ৩. শুধুমাত্র Site Owner নতুন Admin বানাতে বা KYC পারমিশন দিতে পারবেন */}
       {user?.isOwner && (

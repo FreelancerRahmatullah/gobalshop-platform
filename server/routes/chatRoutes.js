@@ -287,4 +287,15 @@ router.delete("/clear-my-chat", protect, async (req, res) => {
   }
 });
 
+// অ্যাডমিন বা ওনার কর্তৃক সাপোর্ট রেটিং ডিলিট করা
+router.delete("/support-ratings/:id", protect, admin, async (req, res) => {
+  try {
+    await SupportRating.findByIdAndDelete(req.params.id);
+    res.json({ message: "Support rating deleted successfully." });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+
 module.exports = router;
