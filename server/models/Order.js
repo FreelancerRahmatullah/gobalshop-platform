@@ -10,16 +10,17 @@ const orderSchema = new mongoose.Schema(
     orderItems: [
       {
         title: { type: String, required: true },
-        qty: { type: Number, required: true },
-        image: { type: String, required: true },
+        qty: { type: Number, required: true, default: 1 },
+        image: { type: String, default: "/logo.png" },
         price: { type: Number, required: true },
         product: {
           type: mongoose.Schema.Types.ObjectId,
-          required: true,
           ref: "Product",
+          required: false,
         },
       },
     ],
+
     paymentMethod: {
       type: String,
       required: true, // Stripe, PayPal, or Crypto

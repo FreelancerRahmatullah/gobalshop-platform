@@ -201,12 +201,16 @@ router.post("/sslcommerz-init", protect, async (req, res) => {
   try {
     const itemsToSave =
       Array.isArray(orderItems) && orderItems.length > 0
-        ? orderItems
+        ? orderItems.map((item) => ({
+            ...item,
+            image: item.image || "/logo.png",
+          }))
         : [
             {
-              title: `${serviceTitle} - ${packageName}`,
+              title: `${serviceTitle || "Custom Service"} - ${packageName || "Standard Package"}`,
               qty: 1,
               price: Number(amount),
+              image: "/logo.png",
             },
           ];
 
