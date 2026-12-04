@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   ShoppingBag, Package, Image, Star, ShieldCheck,
-  Headset, Crown, Ticket
+  Headset, Crown, Ticket, BarChart2
 } from 'lucide-react';
 import API from '../utils/api';
 
@@ -9,10 +9,12 @@ export default function AdminTabNav({ activeTab, handleTabChange, orders = [] })
   const [pendingKycCount, setPendingKycCount] = useState(0);
   const [activeChatCount, setActiveChatCount] = useState(0);
 
+  // পেন্ডিং অর্ডারের সংখ্যা গণনা
   const pendingOrdersCount = orders.filter(
     (o) => (o.status || 'Pending') === 'Pending' && !o.isDelivered
   ).length;
 
+  // পেন্ডিং KYC এবং অ্যাক্টিভ হেল্পলাইন চ্যাটের লাইভ সংখ্যা লোড
   useEffect(() => {
     const fetchCounts = async () => {
       try {
@@ -39,6 +41,7 @@ export default function AdminTabNav({ activeTab, handleTabChange, orders = [] })
     return () => clearInterval(timer);
   }, []);
 
+  // বাম পাশের সাইডবার মেনু তালিকা (Analytics & Sales ট্যাবসহ)
   const menuItems = [
     {
       id: 'orders',
@@ -46,6 +49,11 @@ export default function AdminTabNav({ activeTab, handleTabChange, orders = [] })
       icon: ShoppingBag,
       badge: pendingOrdersCount > 0 ? `${pendingOrdersCount} New` : null,
       badgeColor: 'bg-amber-500 text-white',
+    },
+    {
+      id: 'analytics',
+      label: 'Analytics & Sales',
+      icon: BarChart2,
     },
     { id: 'products', label: 'Products & Services', icon: Package },
     { id: 'coupons', label: 'Promo Coupons', icon: Ticket },
@@ -76,7 +84,6 @@ export default function AdminTabNav({ activeTab, handleTabChange, orders = [] })
         </span>
       </div>
 
-      {/* মোবাইলে পাশাপাশি সুন্দর পিল-বাটন এবং ডেস্কটপে ভার্টিক্যাল সাইডবার */}
       <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
         {menuItems.map((item) => {
           const Icon = item.icon;

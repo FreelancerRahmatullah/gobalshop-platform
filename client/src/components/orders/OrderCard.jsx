@@ -7,7 +7,8 @@ import { downloadOrderInvoice } from '../../utils/generateInvoice';
 import OrderReviewForm from './OrderReviewForm';
 
 export default function OrderCard({ order, onCancelOrder, onReviewSuccess }) {
-  const [showReviewBox, setShowReviewBox] = useState(false);
+  // কোন আইটেমটির রিভিউ ফর্ম খোলা আছে তা সংরক্ষণ করা হচ্ছে
+  const [reviewItem, setReviewItem] = useState(null);
 
   const status = order.status || (order.isDelivered ? 'Delivered' : 'Pending');
   const isPending = status === 'Pending';
@@ -80,42 +81,45 @@ export default function OrderCard({ order, onCancelOrder, onReviewSuccess }) {
 
       {/* অর্ডার করা প্রোডাক্ট বা সার্ভিস লিস্ট */}
       <div className="space-y-3">
-        {(order.orderItems || []).map((item, idx) => (
-          <div
-            key={idx}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-100"
-          >
-            <div className="flex items-center space-x-3.5 min-w-0">
-              <img
-                src={item.image || '/logo.png'}
-                alt={item.title}
-                className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 bg-white"
-              />
-              <div className="min-w-0">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                  {item.title}
-                </h4>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  Qty: {item.qty || 1} × ${Number(item.price || 0).toFixed(2)}
-                </span>
+        {(order.orderItems || []).map((item, idx) => {
+          const isThisReviewOpen = reviewItem?._id === item._id && reviewItem?.title === item.title;
+          return (
+            <div
+              key={idx}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-100"
+            >
+              <div className="flex items-center space-x-3.5 min-w-0">
+                <img
+                  src={item.image || '/logo.png'}
+                  alt={item.title}
+                  className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 bg-white"
+                />
+                <div className="min-w-0">
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                    {item.title}
+                  </h4>
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Qty: {item.qty || 1} × ${Number(item.price || 0).toFixed(2)}
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {isDelivered && (
-              <button
-                type="button"
-                onClick={() => setShowReviewBox(!showReviewBox)}
-                className="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black px-3.5 py-2 rounded-xl inline-flex items-center justify-center space-x-1 cursor-pointer shrink-0 transition-colors"
-              >
-                <Star className="w-3.5 h-3.5 fill-current" />
-                <span>{showReviewBox ? 'Close Review' : 'Write a Review'}</span>
-              </button>
-            )}
-          </div>
-        ))}
+              {isDelivered && (
+                <button
+                  type="button"
+                  onClick={() => setReviewItem(isThisReviewOpen ? null : item)}
+                  className="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black px-3.5 py-2 rounded-xl inline-flex items-center justify-center space-x-1 cursor-pointer shrink-0 transition-colors"
+                >
+                  <Star className="w-3.5 h-3.5 fill-current" />
+                  <span>{isThisReviewOpen ? 'Close Review' : 'Write a Review'}</span>
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* প্রফেশনাল ৩-ধাপের প্রোগ্রেস ট্র্যাকার */}
+      {/* ৩-ধাপের লাইভ প্রোগ্রেস ট্র্যাকার */}
       {!isCancelled ? (
         <div className="grid grid-cols-3 gap-2 pt-1">
           <div className={`p-2.5 rounded-xl border text-center text-[11px] font-bold flex items-center justify-center space-x-1.5 ${
@@ -151,13 +155,15 @@ export default function OrderCard({ order, onCancelOrder, onReviewSuccess }) {
         </div>
       )}
 
-      {/* রিভিউ ফর্ম (যদি কাস্টমার Write a Review ক্লিক করেন) */}
-      {isDelivered && showReviewBox && (
+      {/* নিরাপদভাবে item সহ রিভিউ ফর্ম রেন্ডার */}
+      {isDelivered && reviewItem && (
         <div className="pt-3 border-t border-slate-100">
           <OrderReviewForm
             order={order}
+            item={reviewItem}
+            onClose={() => setReviewItem(null)}
             onSuccess={() => {
-              setShowReviewBox(false);
+              setReviewItem(null);
               if (onReviewSuccess) onReviewSuccess();
             }}
           />

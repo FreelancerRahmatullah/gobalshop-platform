@@ -1,72 +1,112 @@
 import React, { useState, useContext } from 'react';
-import { MessageSquarePlus } from 'lucide-react';
-import { AppContext } from '../../context/AppContext';
+import { Star, Send, X } from 'lucide-react';
 import API from '../../utils/api';
+import { AppContext } from '../../context/AppContext';
 
-export default function OrderReviewForm({ reviewingItem, onClose }) {
-  const { fetchProducts } = useContext(AppContext);
+export default function OrderReviewForm({ order, item, onSuccess, onClose }) {
+  const { showToast } = useContext(AppContext);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // নিরাপদভাবে টার্গেট আইটেম বের করা হচ্ছে (item না থাকলে প্রথম অর্ডার আইটেম নেবে)
+  const targetItem = item || order?.orderItems?.[0] || { title: 'Digital Service' };
+  const productId = targetItem.product || targetItem._id;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!comment.trim()) {
+      return showToast?.('Please write a short review comment.', 'error');
+    }
+
     setSubmitting(true);
     try {
-      await API.post(`/products/${reviewingItem.productId}/reviews`, {
-        rating: Number(rating),
-        comment
+      await API.post(`/products/${productId}/reviews`, {
+        rating,
+        comment: comment.trim(),
+        orderId: order?._id,
+        productTitle: targetItem.title,
       });
-      alert('✅ Thank you! Your review is now live on the product page.');
-      fetchProducts();
-      onClose();
+
+      setComment('');
+      if (onSuccess) onSuccess();
     } catch (error) {
-      alert(error.response?.data?.message || '❌ Unable to submit review.');
+      showToast?.(
+        error.response?.data?.message || 'Could not submit review.',
+        'error'
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-amber-50/50 border border-amber-200 rounded-2xl p-5 space-y-3">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 sm:p-5 space-y-4"
+    >
       <div className="flex items-center justify-between">
-        <h4 className="text-xs font-black text-slate-800 flex items-center">
-          <MessageSquarePlus className="w-4 h-4 text-amber-600 mr-1.5" />
-          Reviewing: {reviewingItem.title}
-        </h4>
-        <button type="button" onClick={onClose} className="text-xs text-slate-400 hover:text-slate-700 cursor-pointer">
-          Close
-        </button>
+        <div>
+          <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block">
+            Verified Buyer Feedback
+          </span>
+          <h4 className="text-xs sm:text-sm font-black text-slate-900 mt-0.5">
+            Rate: {targetItem.title}
+          </h4>
+        </div>
+
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <select
-          value={rating}
-          onChange={(e) => setRating(e.target.value)}
-          className="bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold text-slate-800"
-        >
-          <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
-          <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
-          <option value="3">⭐⭐⭐ (3 Stars)</option>
-          <option value="2">⭐⭐ (2 Stars)</option>
-          <option value="1">⭐ (1 Star)</option>
-        </select>
-
-        <input
-          type="text"
-          required
-          placeholder="Write your honest feedback here..."
-          className="sm:col-span-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs"
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-        />
+      {/* ৫-স্টার রেটিং সিলেক্টর */}
+      <div className="flex items-center space-x-1.5">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            onClick={() => setRating(star)}
+            className="cursor-pointer transition-transform hover:scale-110"
+          >
+            <Star
+              className={`w-6 h-6 ${
+                star <= rating
+                  ? 'text-amber-500 fill-amber-500'
+                  : 'text-slate-300'
+              }`}
+            />
+          </button>
+        ))}
+        <span className="text-xs font-black text-slate-700 ml-2">
+          ({rating}.0 / 5.0)
+        </span>
       </div>
 
-      <div className="flex justify-end">
-        <button type="submit" disabled={submitting} className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer">
-          {submitting ? 'Publishing...' : 'Publish Review'}
-        </button>
-      </div>
+      {/* রিভিউ কমেন্ট বক্স */}
+      <textarea
+        rows="3"
+        required
+        placeholder="Share your experience with the delivery quality, code cleanliness, and support..."
+        className="w-full bg-white border border-amber-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-hidden focus:border-amber-500"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+      />
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="bg-slate-900 hover:bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl inline-flex items-center space-x-1.5 cursor-pointer transition-colors disabled:opacity-50"
+      >
+        <Send className="w-3.5 h-3.5" />
+        <span>{submitting ? 'Publishing...' : 'Publish Verified Review'}</span>
+      </button>
     </form>
   );
 }

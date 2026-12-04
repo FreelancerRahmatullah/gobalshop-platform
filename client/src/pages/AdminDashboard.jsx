@@ -19,6 +19,7 @@ export default function AdminDashboard() {
     return sessionStorage.getItem("adminActiveTab") || "orders";
   });
 
+  // সব কাস্টমারের অর্ডার লোড করা হচ্ছে
   const loadAllOrders = async () => {
     try {
       const { data } = await API.get("/payments/orders");
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
     }
   };
 
+  // সাইডবার ট্যাব পরিবর্তন ও সেশনে সংরক্ষণ
   const handleTabChange = (tabName) => {
     setActiveTab(tabName);
     sessionStorage.setItem("adminActiveTab", tabName);
@@ -48,6 +50,7 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-slate-50/60 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        
         {/* টপ হেডার বার */}
         <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -58,28 +61,20 @@ export default function AdminDashboard() {
               Admin Command Center
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Monitor live revenue, manage orders, verify customer identities,
-              and control platform assets.
+              Monitor live revenue, manage orders, verify customer identities, and control platform assets.
             </p>
           </div>
 
           <div className="text-left sm:text-right bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200/70">
-            <span className="text-[10px] font-bold uppercase text-slate-400 block">
-              Logged in as
-            </span>
-            <span className="text-xs font-black text-slate-900">
-              {user.name}
-            </span>
+            <span className="text-[10px] font-bold uppercase text-slate-400 block">Logged in as</span>
+            <span className="text-xs font-black text-slate-900">{user.name}</span>
             <span className="text-[10px] font-bold text-emerald-600 block">
               {user.isOwner ? "👑 Master Site Owner" : "🛡️ Authorized Admin"}
             </span>
           </div>
         </div>
 
-        {/* সেলস ও রেভিনিউ অ্যানালিটিক্স */}
-        <AdminAnalyticsPanel orders={orders} />
-
-        {/* বাম পাশে ফিক্সড সাইডবার + ডান পাশে মেইন ওয়ার্কস্পেস */}
+        {/* বাম পাশে ফিক্সড সাইডবার + ডান পাশে নির্বাচিত ট্যাবের ওয়ার্কস্পেস */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-3 lg:sticky lg:top-20">
             <AdminTabNav
@@ -90,7 +85,9 @@ export default function AdminDashboard() {
           </div>
 
           <div className="lg:col-span-9 min-w-0">
-            {activeTab === "products" ? (
+            {activeTab === "analytics" ? (
+              <AdminAnalyticsPanel orders={orders} />
+            ) : activeTab === "products" ? (
               <AdminProducts />
             ) : activeTab === "backgrounds" ? (
               <AdminBanners />
@@ -113,6 +110,7 @@ export default function AdminDashboard() {
             )}
           </div>
         </div>
+
       </div>
     </div>
   );
