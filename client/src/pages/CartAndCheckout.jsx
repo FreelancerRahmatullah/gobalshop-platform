@@ -1,209 +1,165 @@
-import React, { useContext, useState } from "react";
-import { useNavigate, Navigate } from "react-router-dom";
-import { Trash2 } from "lucide-react";
+import React, { useState, useContext } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { ShoppingBag, ArrowRight } from "lucide-react";
 import { AppContext } from "../context/AppContext";
 import API from "../utils/api";
+import CartItemsPanel from "../components/checkout/CartItemsPanel";
 import CheckoutSummaryBox from "../components/checkout/CheckoutSummaryBox";
-
-const CURRENCIES = [
-  { code: "USD", symbol: "$", label: "USD ($) - US Dollar", rate: 1 },
-  { code: "EUR", symbol: "€", label: "EUR (€) - Euro", rate: 0.92 },
-  { code: "GBP", symbol: "£", label: "GBP (£) - British Pound", rate: 0.79 },
-  {
-    code: "CAD",
-    symbol: "C$",
-    label: "CAD (C$) - Canadian Dollar",
-    rate: 1.38,
-  },
-  {
-    code: "AUD",
-    symbol: "A$",
-    label: "AUD (A$) - Australian Dollar",
-    rate: 1.52,
-  },
-  { code: "BDT", symbol: "৳", label: "BDT (৳) - Bangladeshi Taka", rate: 120 },
-];
+import { calculateCheckoutTotals } from "../utils/checkoutHelper";
+import useSeo from "../utils/useSeo";
 
 export default function CartAndCheckout() {
-  const { cartItems, removeFromCart, clearCart, user, showToast } =
-    useContext(AppContext);
-  const [paymentMethod, setPaymentMethod] = useState("SSLCommerz");
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
-  const [deliveryNote, setDeliveryNote] = useState("");
-  const [loading, setLoading] = useState(false);
+  useSeo({
+    title: "Global Cart & Multi-Currency Checkout",
+    description: "Complete your commercial software or engineering order securely on GobalShop.com.",
+    canonicalPath: "/cart",
+  });
 
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const { user, cartItems, updateQty, removeFromCart, clearCart, showToast } = useContext(AppContext);
   const navigate = useNavigate();
 
-  const subtotalUSD = cartItems.reduce(
-    (acc, item) => acc + item.price * (item.qty || 1),
-    0,
+  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const [paymentMethod, setPaymentMethod] = useState("SSLCommerz");
+  const [deliveryNote, setDeliveryNote] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+
+  // Admin বা Owner হলে কার্ট পেজে না রেখে Admin Panel-এ পাঠিয়ে দেবে
+  if (user?.isAdmin || user?.isOwner) return <Navigate to="/admin" replace />;
+
+  const totals = calculateCheckoutTotals(
+    cartItems,
+    appliedCoupon?.discountPercent || 0,
+    selectedCurrency
   );
-  const discountAmountUSD = appliedCoupon
-    ? (subtotalUSD * appliedCoupon.discountPercent) / 100
-    : 0;
-  const finalTotalUSD = Math.max(0, subtotalUSD - discountAmountUSD);
 
-  const activeCurrency =
-    CURRENCIES.find((c) => c.code === selectedCurrency) || CURRENCIES[0];
-  const convertedFinalTotal = (finalTotalUSD * activeCurrency.rate).toFixed(2);
-
+  // প্রোমো কুপন যাচাই ও প্রয়োগ
   const handleApplyCoupon = async () => {
-    if (!promoInput.trim()) return;
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return showToast?.("Please enter a promo code.", "error");
+
+    setApplyingCoupon(true);
     try {
       const { data } = await API.post("/coupons/validate", {
-        code: promoInput.trim(),
+        code,
+        orderAmount: totals.subtotalUSD,
       });
-      setAppliedCoupon({
-        code: data.code,
-        discountPercent: data.discountPercent,
-      });
-      showToast(
-        `Promo code "${data.code}" applied (${data.discountPercent}% OFF)!`,
-        "success",
-      );
+      setAppliedCoupon(data);
+      showToast?.(`Promo code "${data.code}" applied (${data.discountPercent}% OFF)!`, "success");
     } catch (error) {
       setAppliedCoupon(null);
-      showToast(
-        error.response?.data?.message || "Invalid or expired promo code.",
-        "error",
-      );
+      showToast?.(error.response?.data?.message || "Invalid or expired promo code.", "error");
+    } finally {
+      setApplyingCoupon(false);
     }
   };
 
-  const handleCheckout = async () => {
+  // অর্ডার সাবমিট ও পেমেন্ট প্রসেসিং
+  const handlePlaceOrder = async () => {
     if (!user) {
-      showToast("Please login first to complete your order.", "error");
+      showToast?.("Please login first to complete checkout.", "error");
       return navigate("/login");
     }
-    if (cartItems.length === 0) {
-      return showToast("Your shopping cart is empty.", "error");
-    }
 
-    setLoading(true);
-    const formattedItems = cartItems.map((i) => ({
-      product: i._id,
-      title: i.title,
-      qty: i.qty || 1,
-      price: i.price,
-      image: i.image,
+    setPlacingOrder(true);
+    const formattedItems = cartItems.map((item) => ({
+      title: item.title,
+      qty: item.qty || 1,
+      price: Number(item.price || 0),
+      image: item.image || "/logo.png",
+      product: item._id,
     }));
 
     try {
       if (paymentMethod === "SSLCommerz") {
-        const itemNames = cartItems
-          .map((i) => `${i.title} (x${i.qty || 1})`)
-          .join(", ");
         const { data } = await API.post("/payments/sslcommerz-init", {
-          orderItems: formattedItems,
-          packageName: `${cartItems.reduce((a, b) => a + (b.qty || 1), 0)} Item(s)`,
-          serviceTitle: itemNames,
-          amount: Number(finalTotalUSD.toFixed(2)),
+          amount: totals.finalTotalUSD,
           selectedCurrency,
+          orderItems: formattedItems,
           couponCode: appliedCoupon?.code || "",
-          discountAmount: Number(discountAmountUSD.toFixed(2)),
+          discountAmount: totals.discountAmountUSD,
           shippingAddress: deliveryNote.trim() || "Digital Delivery",
         });
-
-        if (data.url) {
-          window.location.replace(data.url);
-        }
-      } else if (paymentMethod === "COD") {
+        if (data?.url) window.location.replace(data.url);
+      } else {
         await API.post("/payments/create-order", {
           orderItems: formattedItems,
-          totalPrice: Number(finalTotalUSD.toFixed(2)),
-          paymentMethod: `Cash on Delivery (${selectedCurrency})`,
+          paymentMethod: `Cash on Delivery / Manual (${selectedCurrency})`,
+          totalPrice: totals.finalTotalUSD,
           couponCode: appliedCoupon?.code || "",
-          discountAmount: Number(discountAmountUSD.toFixed(2)),
+          discountAmount: totals.discountAmountUSD,
           shippingAddress: deliveryNote.trim() || "Digital Delivery",
         });
-
-        clearCart();
-        showToast(
-          "Order placed successfully! Redirecting to your order tracker...",
-          "success",
-        );
+        clearCart?.();
+        showToast?.("Order placed successfully! Track progress in My Orders.", "success");
         navigate("/orders");
       }
     } catch (error) {
-      showToast(
-        error.response?.data?.message || "Checkout failed. Please try again.",
-        "error",
-      );
+      showToast?.(error.response?.data?.message || "Checkout failed. Please try again.", "error");
     } finally {
-      setLoading(false);
+      setPlacingOrder(false);
     }
   };
 
-  if (user?.isAdmin || user?.isOwner) {
-    return <Navigate to="/admin" replace />;
-  }
-  return (
-    <div className="max-w-5xl mx-auto px-4 py-12 w-full">
-      <h2 className="text-2xl font-black text-slate-900 mb-6">
-        Global Cart & Multi-Currency Checkout
-      </h2>
-
-      {cartItems.length === 0 ? (
-        <div className="text-center py-20 bg-white border border-slate-100 rounded-2xl text-slate-400">
-          Your shopping cart is empty.
+  if (!cartItems || cartItems.length === 0) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-5">
+        <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+          <ShoppingBag className="w-8 h-8" />
         </div>
-      ) : (
-        <div className="grid lg:grid-cols-3 gap-8 items-start">
-          <div className="lg:col-span-2 space-y-4">
-            {cartItems.map((item) => (
-              <div
-                key={item._id}
-                className="bg-white p-5 rounded-2xl border border-slate-100 flex items-center justify-between shadow-2xs"
-              >
-                <div className="flex items-center space-x-4">
-                  <img
-                    src={item.image || "/logo.png"}
-                    className="w-16 h-16 object-cover rounded-xl border"
-                    alt={item.title}
-                  />
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-800">
-                      {item.title}
-                    </h4>
-                    <span className="text-xs font-semibold text-emerald-600 block mt-1">
-                      ${Number(item.price).toFixed(2)} USD x {item.qty || 1}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeFromCart(item._id)}
-                  className="text-slate-400 hover:text-red-500 p-2 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
+        <h2 className="text-2xl font-black text-slate-900">Your Cart is Empty</h2>
+        <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+          Explore our commercial source codes, SaaS starter kits, and custom engineering services.
+        </p>
+        <Link to="/digital-products" className="inline-flex items-center space-x-2 btn-primary px-6 py-3 text-xs">
+          <span>Browse Digital Products</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+    );
+  }
 
-          <CheckoutSummaryBox
-            currencies={CURRENCIES}
-            selectedCurrency={selectedCurrency}
-            setSelectedCurrency={setSelectedCurrency}
-            promoInput={promoInput}
-            setPromoInput={setPromoInput}
-            handleApplyCoupon={handleApplyCoupon}
-            appliedCoupon={appliedCoupon}
-            subtotalUSD={subtotalUSD}
-            discountAmountUSD={discountAmountUSD}
-            activeCurrency={activeCurrency}
-            convertedFinalTotal={convertedFinalTotal}
-            deliveryNote={deliveryNote}
-            setDeliveryNote={setDeliveryNote}
-            paymentMethod={paymentMethod}
-            setPaymentMethod={setPaymentMethod}
-            loading={loading}
-            handleCheckout={handleCheckout}
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
+      <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        Global Cart & Multi-Currency Checkout
+      </h1>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-7">
+          <CartItemsPanel
+            cartItems={cartItems}
+            updateQty={updateQty}
+            removeFromCart={removeFromCart}
           />
         </div>
-      )}
+
+        <div className="lg:col-span-5">
+          <CheckoutSummaryBox
+            selectedCurrency={selectedCurrency}
+            setSelectedCurrency={setSelectedCurrency}
+            couponInput={couponInput}
+            setCouponInput={setCouponInput}
+            appliedCoupon={appliedCoupon}
+            applyingCoupon={applyingCoupon}
+            onApplyCoupon={handleApplyCoupon}
+            onRemoveCoupon={() => { setAppliedCoupon(null); setCouponInput(""); }}
+            deliveryNote={deliveryNote}
+            setDeliveryNote={setDeliveryNote}
+            subtotalUSD={totals.subtotalUSD}
+            discountAmountUSD={totals.discountAmountUSD}
+            finalTotalUSD={totals.finalTotalUSD}
+            currencyObj={totals.currencyObj}
+            convertedTotal={totals.convertedTotal}
+            paymentMethod={paymentMethod}
+            setPaymentMethod={setPaymentMethod}
+            placingOrder={placingOrder}
+            onPlaceOrder={handlePlaceOrder}
+          />
+        </div>
+      </div>
     </div>
   );
 }
