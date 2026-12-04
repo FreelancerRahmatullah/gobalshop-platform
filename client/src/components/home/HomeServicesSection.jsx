@@ -15,7 +15,9 @@ export default function HomeServicesSection() {
   const dbServices = Array.isArray(products)
     ? products.filter((p) => p.category === "Service" || p.isService)
     : [];
-  const serviceList = (dbServices.length > 0 ? dbServices : defaultServices).slice(0, 4);
+  const serviceList = (
+    dbServices.length > 0 ? dbServices : defaultServices
+  ).slice(0, 4);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
@@ -40,9 +42,11 @@ export default function HomeServicesSection() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {serviceList.map((srv, idx) => {
-          const detailPath = srv.slug ? `/services/${srv.slug}` : `/services/${srv._id}`;
+          const serviceKey = srv.slug || srv.id || srv._id;
+          const detailPath = `/services/${serviceKey}`;
+
           const waLink = getWhatsAppUrl(
-            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`
+            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`,
           );
 
           const highlights =
@@ -70,9 +74,12 @@ export default function HomeServicesSection() {
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-black text-slate-900">{srv.title}</h3>
+                  <h3 className="text-xl font-black text-slate-900">
+                    {srv.title}
+                  </h3>
                   <p className="text-xs font-black text-amber-600 mt-1">
-                    Starting at ${Number(srv.startingPrice || srv.price || 299).toFixed(2)}
+                    Starting at $
+                    {Number(srv.startingPrice || srv.price || 299).toFixed(2)}
                   </p>
                 </div>
 
@@ -82,7 +89,10 @@ export default function HomeServicesSection() {
 
                 <ul className="space-y-2 pt-2 border-t border-slate-100">
                   {highlights.map((point, i) => (
-                    <li key={i} className="flex items-center text-xs font-semibold text-slate-700">
+                    <li
+                      key={i}
+                      className="flex items-center text-xs font-semibold text-slate-700"
+                    >
                       <CheckCircle2 className="w-4 h-4 text-primary mr-2 shrink-0" />
                       <span>{point}</span>
                     </li>

@@ -58,12 +58,11 @@ export default function Services() {
       {/* সার্ভিস কার্ড গ্রিড */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {serviceList.map((srv, idx) => {
-          const detailPath = srv.slug
-            ? `/services/${srv.slug}`
-            : `/services/${srv._id}`;
+          const serviceKey = srv.slug || srv.id || srv._id;
+          const detailPath = `/services/${serviceKey}`;
 
           const serviceWhatsAppLink = getWhatsAppUrl(
-            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`
+            `Hello GobalShop.com! I am interested in your "${srv.title}" service.`,
           );
 
           const highlights =
@@ -95,7 +94,8 @@ export default function Services() {
                     {srv.title}
                   </h3>
                   <p className="text-xs font-black text-amber-600 mt-1">
-                    Starting at ${Number(srv.startingPrice || srv.price || 299).toFixed(2)}
+                    Starting at $
+                    {Number(srv.startingPrice || srv.price || 299).toFixed(2)}
                   </p>
                 </div>
 
@@ -154,7 +154,7 @@ export default function Services() {
         <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
           <a
             href={getWhatsAppUrl(
-              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation."
+              "Hello GobalShop.com! I need a custom website, bug fix, or server migration consultation.",
             )}
             target="_blank"
             rel="noopener noreferrer"
