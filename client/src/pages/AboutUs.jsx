@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import {
   ShieldCheck,
@@ -7,201 +7,179 @@ import {
   Award,
   CheckCircle2,
   ArrowRight,
-  MessageSquare,
-  Cpu,
-  Lock,
-  Zap,
+  Mail,
+  MapPin,
 } from "lucide-react";
+import { getWhatsAppUrl, getTelegramUrl } from "../utils/contactLinks";
+import { WhatsAppIcon, TelegramIcon } from "../components/SocialIcons";
 import useSeo from "../utils/useSeo";
+
+const STATS = [
+  { label: "Projects Delivered", value: "120+" },
+  { label: "Countries Served", value: "15+" },
+  { label: "Uptime & Security SLA", value: "99.9%" },
+  { label: "Verified Client Rating", value: "5.0 ★" },
+];
+
+const CORE_PILLARS = [
+  {
+    title: "Production-Grade Architecture",
+    desc: "Every line of MERN stack and mobile code follows modular, scalable, and clean engineering standards ready for enterprise traffic.",
+    icon: Code2,
+  },
+  {
+    title: "Zero-Trust Security & KYC",
+    desc: "Built-in firewall protection, encrypted multi-currency payments, and strict NDA compliance to protect your intellectual property.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Global Timezone Alignment",
+    desc: "Seamless daily progress updates and rapid response across US, UK, European, and APAC timezones via WhatsApp, Telegram & Live Chat.",
+    icon: Globe,
+  },
+];
 
 export default function AboutUs() {
   useSeo({
-    title: "About Us — Software Engineering Studio",
+    title: "About Us — Global Full-Stack Engineering & Digital Studio",
     description:
-      "Learn how GobalShop.com delivers secure, scalable web and mobile applications with 100% source code ownership.",
-    keywords: "About GobalShop, Software Agency Bangladesh, Global Web Studio",
+      "Learn about GobalShop.com's mission, engineering standards, security compliance, and global software delivery team.",
     canonicalPath: "/about",
   });
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-      {/* ১. টপ হিরো ব্যানার */}
-      <section className="bg-slate-900 rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl border border-slate-800">
-        <div className="max-w-3xl space-y-5 relative z-10">
-          <span className="inline-flex items-center text-xs font-black uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3.5 py-1.5 rounded-full">
-            About GobalShop.com • Web & App Studio
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-            Engineering Scalable{" "}
-            <span className="text-primary">Digital Solutions</span> for Global
-            Businesses
-          </h1>
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            GobalShop.com is a modern full-stack software engineering studio and
-            digital asset marketplace. We empower startups, entrepreneurs, and
-            enterprises with production-ready MERN stack web applications,
-            cross-platform mobile apps, 24/7 server care, and verified
-            commercial source codes.
-          </p>
-        </div>
-      </section>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-12">
+      {/* হিরো সেকশন */}
+      <div className="bg-gradient-to-br from-slate-50 via-white to-emerald-50/80 rounded-3xl p-8 sm:p-14 border border-slate-200/90 shadow-xs text-center space-y-5">
+        <span className="inline-flex items-center space-x-1.5 bg-emerald-50 text-primary border border-emerald-200 text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full">
+          <Award className="w-3.5 h-3.5" />
+          <span>About GobalShop.com Studio</span>
+        </span>
 
-      {/* ২. আমাদের মূল লক্ষ্য ও পরিচয় (Who We Are & Our Mission) */}
-      <section className="grid lg:grid-cols-2 gap-8 items-center">
-        <div className="bg-white rounded-3xl border border-slate-100 p-8 sm:p-10 shadow-xs space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-primary flex items-center justify-center">
-            <Globe className="w-6 h-6" />
-          </div>
-          <h2 className="text-2xl font-black text-slate-900">Who We Are</h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Founded with a vision to bridge the gap between complex software
-            engineering and fast business deployment,{" "}
-            <strong>GobalShop.com</strong> eliminates the delays and risks of
-            traditional outsourcing. Whether you need a custom e-commerce
-            platform built from scratch or a battle-tested SaaS starter kit
-            ready to launch today, our senior engineers deliver clean,
-            maintainable, and high-converting code.
-          </p>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Every project and digital asset on our platform follows strict
-            international security standards, transparent milestone delivery,
-            and 100% client intellectual property ownership.
-          </p>
-        </div>
+        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight">
+          Engineering Scalable Digital Products for{" "}
+          <span className="text-primary">Global Founders</span>
+        </h1>
 
-        <div className="bg-white rounded-3xl border border-slate-100 p-8 sm:p-10 shadow-xs space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center">
-            <Award className="w-6 h-6" />
-          </div>
-          <h2 className="text-2xl font-black text-slate-900">
-            Why Global Clients Trust Us
-          </h2>
-          <ul className="space-y-3 text-sm text-slate-700 font-medium">
-            <li className="flex items-start space-x-2.5">
-              <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <span>
-                <strong>100% Source Code & Git Ownership:</strong> Full
-                repository handover upon completion with zero vendor lock-in.
-              </span>
-            </li>
-            <li className="flex items-start space-x-2.5">
-              <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <span>
-                <strong>Verified KYC & AML Compliance:</strong> Strict identity
-                verification and multi-currency international payment security
-                (SSLCommerz, Stripe, PayPal & Crypto).
-              </span>
-            </li>
-            <li className="flex items-start space-x-2.5">
-              <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <span>
-                <strong>99.9% Uptime & Speed SLA:</strong> Optimized for 90+
-                Google PageSpeed scores and enterprise cloud scalability.
-              </span>
-            </li>
-            <li className="flex items-start space-x-2.5">
-              <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <span>
-                <strong>Direct Engineer Support:</strong> Fast 1-on-1 assistance
-                via WhatsApp and Telegram whenever you need it.
-              </span>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <p className="text-xs sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          GobalShop.com is an international full-stack software agency and commercial digital asset studio. We help startups, SaaS founders, and enterprises launch faster with custom MERN applications, mobile apps, and battle-tested source codes.
+        </p>
 
-      {/* ৩. আমাদের ৪টি মূল কাজের ক্ষেত্র */}
-      <section className="bg-slate-100/70 rounded-3xl p-8 sm:p-10 border border-slate-200/80 space-y-6">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-black uppercase tracking-wider text-primary">
-            Core Capabilities
+        {/* ৪টি এন্টারপ্রাইজ পরিসংখ্যান */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 max-w-4xl mx-auto">
+          {STATS.map((st, idx) => (
+            <div
+              key={idx}
+              className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs"
+            >
+              <span className="text-2xl sm:text-3xl font-black text-slate-900 block">
+                {st.value}
+              </span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1 block">
+                {st.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ৩টি মূল ইঞ্জিনিয়ারিং স্তম্ভ */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {CORE_PILLARS.map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={idx}
+              className="bg-white rounded-3xl border border-slate-200/80 p-7 shadow-2xs space-y-4"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-primary flex items-center justify-center">
+                <Icon className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-black text-slate-900">{item.title}</h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* মিশন ও সরাসরি যোগাযোগ কার্ড */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-10 shadow-2xs grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-7 space-y-4">
+          <span className="text-[11px] font-black uppercase tracking-widest text-primary">
+            Our Commitment & Compliance
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-            What We Specialize In
+            Transparent Milestones & 100% Source Code Ownership
           </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 space-y-2.5">
-            <Code2 className="w-7 h-7 text-primary" />
-            <h3 className="font-black text-slate-900 text-base">
-              MERN Stack Web Apps
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Custom full-stack web applications, multi-vendor platforms, and
-              real-time admin dashboards built with React, Node.js, and MongoDB.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 space-y-2.5">
-            <Cpu className="w-7 h-7 text-primary" />
-            <h3 className="font-black text-slate-900 text-base">
-              iOS & Android Apps
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              High-performance cross-platform mobile applications engineered
-              with React Native and Flutter, ready for App Store & Play Store.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 space-y-2.5">
-            <Lock className="w-7 h-7 text-primary" />
-            <h3 className="font-black text-slate-900 text-base">
-              24/7 Server & Security
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Continuous VPS cloud monitoring, automated backups, malware
-              protection, and technical SEO optimization for maximum uptime.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 space-y-2.5">
-            <Zap className="w-7 h-7 text-primary" />
-            <h3 className="font-black text-slate-900 text-base">
-              Ready Source Codes
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Commercial-licensed SaaS kits, payment gateway modules, and Figma
-              UI/UX design systems available for instant download.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ৪. নিচের কল-টু-অ্যাকশন (CTA) বক্স */}
-      <section className="bg-slate-900 rounded-3xl p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="space-y-2 text-center md:text-left">
-          <h3 className="text-2xl font-black">
-            Ready to Build or Scale Your Digital Product?
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-300">
-            Explore our service packages or talk directly with our lead engineer
-            on WhatsApp.
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Unlike traditional agencies that lock clients into proprietary systems, every custom project and digital asset on GobalShop.com gives you complete, unencrypted repository access and lifetime commercial usage rights.
           </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs font-bold text-slate-700">
+            <span className="flex items-center">
+              <CheckCircle2 className="w-4 h-4 text-primary mr-2 shrink-0" /> Strict NDA & IP Protection
+            </span>
+            <span className="flex items-center">
+              <CheckCircle2 className="w-4 h-4 text-primary mr-2 shrink-0" /> Official PDF Tax Invoices
+            </span>
+            <span className="flex items-center">
+              <CheckCircle2 className="w-4 h-4 text-primary mr-2 shrink-0" /> Multi-Currency SSL Checkout
+            </span>
+            <span className="flex items-center">
+              <CheckCircle2 className="w-4 h-4 text-primary mr-2 shrink-0" /> Free Post-Launch Bug Warranty
+            </span>
+          </div>
         </div>
-        <div className="flex flex-wrap justify-center gap-3 shrink-0">
+
+        <div className="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200/80 p-6 space-y-4">
+          <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+            Direct Executive Desk
+          </h3>
+
+          <div className="space-y-2 text-xs text-slate-600">
+            <p className="flex items-center">
+              <Mail className="w-4 h-4 text-primary mr-2 shrink-0" />
+              <span>support@gobalshop.com</span>
+            </p>
+            <p className="flex items-center">
+              <MapPin className="w-4 h-4 text-primary mr-2 shrink-0" />
+              <span>Global Remote Engineering Hub (24/7 Operations)</span>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+            <a
+              href={getWhatsAppUrl("Hello GobalShop.com Executive Team! I would like to discuss a partnership or project.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-black py-3 px-4 rounded-xl inline-flex items-center justify-center space-x-1.5 transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              <span>WhatsApp</span>
+            </a>
+
+            <a
+              href={getTelegramUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#229ED9] hover:bg-[#1b8cc2] text-white text-xs font-black py-3 px-4 rounded-xl inline-flex items-center justify-center space-x-1.5 transition-colors"
+            >
+              <TelegramIcon className="w-4 h-4" />
+              <span>Telegram</span>
+            </a>
+          </div>
+
           <Link
             to="/services"
-            className="bg-primary hover:bg-emerald-600 text-white font-bold text-xs px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 transition-colors"
+            className="w-full bg-slate-900 hover:bg-primary text-white text-xs font-black py-3 px-4 rounded-xl flex items-center justify-center space-x-1.5 transition-colors"
           >
-            <span>Explore Services</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Explore Our Services</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-          <a
-            href="https://whatsapp.com."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs px-6 py-3.5 rounded-xl inline-flex items-center space-x-2 transition-colors"
-          >
-            <MessageSquare className="w-4 h-4 text-[#25D366]" />
-            <span>Chat on WhatsApp</span>
-          </a>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
