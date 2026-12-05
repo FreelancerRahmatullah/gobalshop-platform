@@ -4,6 +4,8 @@ import { HelmetProvider } from "react-helmet-async";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import ProductGrid from "./components/ProductGrid";
+import ClientTestimonialsSection from "./components/home/ClientTestimonialsSection";
+import FaqSection from "./components/FaqSection";
 import ProductDetails from "./pages/ProductDetails";
 import CartAndCheckout from "./pages/CartAndCheckout";
 import OrderTracking from "./pages/OrderTracking";
@@ -23,7 +25,6 @@ import AboutUs from "./pages/AboutUs";
 import LiveHelplineChat from "./components/LiveHelplineChat";
 import ForgotPassword from "./pages/ForgotPassword";
 import NotFound from "./pages/NotFound";
-import FaqSection from "./components/FaqSection";
 
 function App() {
   return (
@@ -34,24 +35,22 @@ function App() {
 
           <main className="grow">
             <Routes>
+              {/* হোমপেজ: হিরো, প্রোডাক্ট/সার্ভিস গ্রিড, ক্লায়েন্ট রিভিউ ও FAQ */}
               <Route
                 path="/"
                 element={
                   <>
                     <Hero />
                     <ProductGrid />
+                    <ClientTestimonialsSection />
+                    <FaqSection />
                   </>
                 }
               />
-              {/* ডাইনামিক আইডি ভিত্তিক প্রোডাক্ট ডিটেইলস রাউট */}
+
+              {/* পাবলিক ও সার্ভিস রাউটসমূহ */}
               <Route path="/product/:id" element={<ProductDetails />} />
-              <Route path="/cart" element={<CartAndCheckout />} />
-              <Route path="/orders" element={<OrderTracking />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/services" element={<Services />} />
-              <Route path="/services/:id" element={<ServiceDetails />} />
               <Route path="/services/:id" element={<ServiceDetails />} />
               <Route path="/digital-products" element={<DigitalProducts />} />
               <Route
@@ -63,11 +62,17 @@ function App() {
                 path="/our-services/:slug"
                 element={<ServiceOverviewPage />}
               />
-              <Route path="/profile" element={<UserProfile />} />
               <Route path="/about" element={<AboutUs />} />
+
+              {/* কাস্টমার ও অথেনটিকেশন রাউটসমূহ */}
+              <Route path="/cart" element={<CartAndCheckout />} />
+              <Route path="/orders" element={<OrderTracking />} />
+              <Route path="/profile" element={<UserProfile />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="*" element={<NotFound />} />
-              <Route path="/" element={<FaqSection />} />
+
+              {/* সুরক্ষিত অ্যাডমিন ও ওনার ড্যাশবোর্ড */}
               <Route
                 path="/admin"
                 element={
@@ -76,8 +81,12 @@ function App() {
                   </AdminRoute>
                 }
               />
+
+              {/* ৪0৪ পেজ (সবার শেষে থাকতে হবে) */}
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
+
           <LiveHelplineChat />
           <Footer />
         </div>
