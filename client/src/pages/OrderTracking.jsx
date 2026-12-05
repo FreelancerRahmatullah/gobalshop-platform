@@ -68,7 +68,7 @@ export default function OrderTracking() {
 
     try {
       await API.put(`/payments/my-orders/${orderId}/cancel`);
-      showToast?.("Order cancelled successfully.", "error");
+      showToast?.("Order cancelled successfully.", "success");
       fetchMyOrders();
     } catch (error) {
       setOrders(previousOrders);
