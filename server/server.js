@@ -47,9 +47,10 @@ const corsOptions = {
 // ব্রাউজারের প্রি-ফ্লাইট (OPTIONS) ও সব API রিকোয়েস্টের জন্য CORS সক্রিয় করা হলো
 app.use(cors(corsOptions));
 
-// ২. বডি পার্সার (50MB লিমিট)
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+// ২. বডি পার্সার (ডাটাবেস সুরক্ষায় 5MB লিমিট)
+app.use(express.json({ limit: "5mb" }));
+app.use(express.urlencoded({ limit: "5mb", extended: true }));
+
 
 // ৩. হাই-সিকিউরিটি ফায়ারওয়াল লেয়ার সক্রিয় করা হলো
 applySecurityFirewall(app);

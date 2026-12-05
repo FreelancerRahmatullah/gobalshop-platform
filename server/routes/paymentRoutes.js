@@ -347,4 +347,39 @@ router.post("/ssl-cancel/:tranId", async (req, res) => {
   res.redirect(`${frontendBase}/cart?payment=cancelled`);
 });
 
+// =========================================================================
+// ৯. ওনার কর্তৃক এক ক্লিকে অপ্রয়োজনীয় ডাটা মুছে MongoDB স্টোরেজ খালি করা
+// =========================================================================
+router.delete("/cleanup-junk", protect, admin, async (req, res) => {
+  if (!req.user.isOwner) {
+    return res.status(403).json({ message: "Only Site Owner can clean database." });
+  }
+
+  try {
+    const User = require("../models/User");
+    const Message = require("../models/Message");
+
+    // ১. সব Cancelled এবং আনপেইড পরিত্যক্ত অর্ডার ডিলিট
+    const deletedOrders = await Order.deleteMany({
+      $or: [{ status: "Cancelled" }, { isPaid: false, status: "Pending" }],
+    });
+
+    // ২. সব ক্লোজ হওয়া পুরানো সাপোর্ট চ্যাট ডিলিট
+    const deletedChats = await Message.deleteMany({ isClosed: true });
+
+    // ৩. Rejected হওয়া KYC-এর ভারী ছবি মুছে ফেলা (ইউজারের অ্যাকাউন্ট অক্ষত থাকবে)
+    await User.updateMany(
+      { kycStatus: "rejected" },
+      { $set: { nidImage: "", nidBackImage: "" } }
+    );
+
+    res.json({
+      message: `🧹 Database Cleaned! Removed ${deletedOrders.deletedCount} junk orders & ${deletedChats.deletedCount} closed chats.`,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+
 module.exports = router;

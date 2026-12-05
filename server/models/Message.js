@@ -15,5 +15,7 @@ const messageSchema = new mongoose.Schema({
   // ২৪ ঘণ্টা (86400 সেকেন্ড) পর MongoDB থেকে মেসেজ ও ছবি অটোমেটিক ডিলিট হয়ে যাবে
   createdAt: { type: Date, default: Date.now, expires: 86400 },
 });
+// ৩০ দিনের পুরানো সব চ্যাট মেসেজ ও ছবি ডাটাবেস থেকে অটো-ডিলিট হবে
+messageSchema.index({ createdAt: 1 }, { expireAfterSeconds: 2592000 });
 
 module.exports = mongoose.model("Message", messageSchema);

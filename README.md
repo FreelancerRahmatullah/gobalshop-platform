@@ -1,38 +1,25 @@
 # 🚀 GobalShop.com — Enterprise Web, App & Digital Asset Studio
 
-**GobalShop.com** is a live, cloud-deployed, full-stack digital engineering agency and commercial software marketplace built on the **MERN Stack** (MongoDB, Express.js, React.js, Node.js). Designed with an **International Light Enterprise UI**, it delivers custom web/mobile software engineering, 24/7 server care, and instant-download commercial source codes & UI/UX kits.
+**GobalShop.com** is a live, cloud-hosted, full-stack digital engineering agency and commercial digital asset marketplace built on the **MERN Stack** (MongoDB, Express.js, React.js, Node.js). Designed with an **International Light Enterprise UI**, it delivers custom web/mobile software engineering, 24/7 server maintenance, and instant-download commercial source codes & UI/UX kits.
 
 ---
 
 ## ✨ Complete Platform Architecture & Features
 
 ### 1. 🎨 International Light Enterprise UI & Global UX
-- **Light & Soft-Slate SaaS Theme:** Clean international design across Navbar (`Owner` / `Admin` / `Customer` badges + active order counter), Hero Studio, Services, Digital Products, Pre-Sale FAQ Accordion (`FaqSection.jsx`), Custom 404 Page (`NotFound.jsx`), and Minimal Footer.
-- **100% Responsive:** Mobile Hamburger Menu, touch-scrollable admin tabs, and adaptive grids for mobile, tablet, and desktop.
-- **Global Toast Notifications (`ToastNotification.jsx`):** Container-aligned animated toasts replacing native browser `alert()` popups.
-- **Direct Official WhatsApp & Telegram (`contactLinks.js` & `SocialIcons.jsx`):** One-click `https://wa.me` and `https://t.me` links with official vector SVG icons across Hero, Services, Footer, FAQ, and Order Cards (`Ask Update`).
+- **Light & Soft-Slate SaaS Theme:** Clean international design across Navbar (`Owner` / `Admin` / `Customer` badges + active order count badge), Hero Studio, Services (with 4-step workflow, trust badges, and merged default + custom database services), Verified Global Client Testimonials, Pre-Sale FAQ Accordion, Custom 404 Page, and Minimal Footer.
+- **Custom Enterprise Modals & Toasts (`ConfirmModal.jsx` & `ToastNotification.jsx`):** Replaces native browser `alert()` and `confirm()` dialogs with branded modals and animated toast notifications.
+- **Direct Official WhatsApp & Telegram (`contactLinks.js` & `SocialIcons.jsx`):** One-click `https://wa.me` and `https://t.me` links (including order-specific `Ask Update` links).
 
-### 2. 🛡️ Enterprise Security Firewall & Authentication
-- **Custom Application Firewall & Smart CORS (`securityFirewall.js` & `server.js`):** Protects against DDoS/spam rate-limiting, Brute-Force attacks, NoSQL/XSS injections, and scanner bots while supporting Vercel domains and SSLCommerz payment callbacks.
-- **Tab-Isolated Single-Device Session:** Uses `sessionStorage` + server `activeSessionId` lock so logging in elsewhere invalidates old sessions.
-- **Google OAuth 2.0 & 6-Digit Gmail OTP:** Instant Google Sign-In, 2-step Gmail OTP registration (`Register.jsx`), **Forgot Password** OTP recovery (`ForgotPassword.jsx`), and strong password rules.
+### 2. 🛡️ Enterprise Security, Gmail Webhook & Storage Optimization
+- **Application Firewall & Smart CORS (`securityFirewall.js` & `server.js`):** Protects APIs against brute-force attacks, DDoS spam, NoSQL/XSS injections, and malicious bots while permitting verified Vercel origins and SSLCommerz payment callbacks.
+- **Google OAuth 2.0 & HTTPS Gmail OTP (`sendEmail.js` & `userRoutes.js`):** Instant Google Sign-In, 6-Digit Gmail OTP Registration, **Forgot & Reset Password** OTP recovery via Google Apps Script HTTPS Webhook (with Nodemailer local fallback), and single-device session locking.
+- **MongoDB Auto-Cleanup & Junk Cleaner (`Order.js`, `Message.js`, `paymentRoutes.js`):** Automated TTL indexes purge abandoned unpaid orders (24h), cancelled orders (7d), and old chats (30d), paired with a 5MB payload cap and an Owner **One-Click Storage Optimizer**.
 
-### 3. 👑 Executive Admin & Owner Command Center
-- **Sticky Left Sidebar & Live Badges (`AdminTabNav.jsx`):** Real-time counters for pending orders, pending KYC reviews, and active Helpline chats, plus a dedicated **Analytics & Sales** tab.
-- **Executive Financial Analytics (`AdminAnalyticsPanel.jsx`):** Live KPI cards, Smooth SVG Area Chart, 6-Month Revenue Bars, **Custom Date Range Filter (`From → To`)**, and **One-Click Excel / CSV Export (`exportCsvHelper.js`)**.
-- **Role Governance & Review Moderation (`AdminOwnerPanel.jsx`):** Master **Site Owner** (`isOwner`) appoints/revokes **Sub-Admins** (`isAdmin`) and deletes unwanted product reviews or support ratings with automatic rating recalculation.
-### 4. 💳 Multi-Currency Checkout, Coupons & Instant Delivery
-- **SSLCommerz Multi-Currency & Promo Engine:** Supports `USD ($)`, `EUR (€)`, `GBP (£)`, `CAD (C$)`, `AUD (A$)`, and `BDT (৳)` with discount promo codes (`AdminCoupons.jsx`), optional delivery notes, and non-blocking automated Gmail notifications (`sendEmail.js`).
-- **Optimistic UI Order Tracking & File Delivery (`AdminOrdersList.jsx` & `OrderTracking.jsx`):** Instant status switching without page reloads, order search bar, status filter tabs (`All`, `Pending`, `Processing`, `Delivered`, `Cancelled`) with live counts, customer pending-order cancellation (`PUT /my-orders/:id/cancel`), print-ready **PDF Invoices**, **Verified Buyer Reviews**, and **1-Click Source Code / Repo Delivery Links (`deliveryLink` → `📦 Download Files`)**.
-
-### 5. 🪪 Streamlined KYC Verification & Rejection Feedback
-- **1-Step Identity Submission (`UserProfile.jsx` & `ProfileVerifyForm.jsx`):** Supports `NID`, `Passport`, and `Driving Licence` (with client-side image compression in `DocumentPhotoCapture.jsx`) and a 195+ country selector.
-- **Admin Inspection & Rejection Reason (`AdminKycCard.jsx`):** Full-screen ID zoom lightbox, 1-click WhatsApp/Telegram verification links, custom **Rejection Reason Comments** shown on the customer's profile & email, and masked **Verified Identity Certificate (`VerifiedStatusCard.jsx`)**.
-
-### 6. 💬 Live Helpline, 24h Archive & Technical SEO
-- **Real-Time Support Chat:** Text, emojis, and image/file sharing (`Base64`), 24-hour MongoDB TTL closed chat archive, inline star ratings, and AI sentiment auto-rating (`🤖 Auto Rating`).
-- **Full Technical & Dynamic SEO:** Global meta tags, Open Graph, JSON-LD Schema (`index.html`), dynamic route SEO (`useSeo.js`), `robots.txt`, `sitemap.xml`, and Vercel SPA routing (`vercel.json`).
-
+### 3. 👑 Executive Admin, Owner & Customer Command Center
+- **Sticky Left Sidebar & Live Badges (`AdminTabNav.jsx`):** Real-time counters for pending orders, pending KYC reviews, and active Helpline chats, plus dedicated **Analytics & Sales** tab with Custom Date Range (`From → To`) charts and CSV/Excel exports.
+- **Multi-Currency Checkout, Instant File Delivery & Reviews:** Supports `USD, EUR, GBP, CAD, AUD, BDT` via SSLCommerz, promo coupons, Optimistic UI status updates, print-ready **PDF Invoices**, **1-Click Source Code / Repo Delivery Links** (`deliveryLink`), verified buyer reviews (auto-locked after submission), and Owner review/rating moderation.
+- **1-Step KYC & Live Helpline:** Supports NID, Passport, and Driving Licence with client-side image compression, rejection reason feedback, real-time Helpline chat, 24h TTL archive, and AI sentiment auto-rating.
 ---
 
 ## 📂 Complete Project Folder Structure
@@ -41,7 +28,6 @@
 root/
 ├── README.md
 ├── CLIENT_OVERVIEW.md
-├── .gitignore
 ├── server/
 │   ├── .env
 │   ├── server.js
@@ -51,14 +37,41 @@ root/
 │   └── utils/ (sendEmail.js)
 └── client/
     ├── .env
-    ├── index.html
     ├── vercel.json
+    ├── index.html
     ├── public/ (logo.png, robots.txt, sitemap.xml, _redirects)
     └── src/
         ├── App.jsx, main.jsx
         ├── context/ (AppContext.jsx)
         ├── data/ (defaultServices.js, servicesData.js, digitalData.js, legalData.js, ourServicesData.js)
-        ├── utils/ (api.js, contactLinks.js, analyticsHelper.js, exportCsvHelper.js, checkoutHelper.js, generateInvoice.js, useSeo.js)
-        ├── components/ (Navbar, Footer, Hero, SocialIcons, ToastNotification, FaqSection, ServiceCheckoutBox, OwnerProductReviewsCard, OwnerSupportRatingsCard, AdminTabNav, AdminAnalyticsPanel, AdminOrdersList, AdminProducts, AdminCoupons, AdminBanners, AdminReviews, AdminKycList, AdminHelplineChat, AdminOwnerPanel, LiveHelplineChat, analytics/, checkout/, chat/, home/, kyc/, orders/, profile/)
-        └── pages/ (Services, ServiceDetails, DigitalProducts, DigitalProductDetails, AboutUs, CartAndCheckout, OrderTracking, UserProfile, AdminDashboard, LegalPage, ServiceOverviewPage, NotFound, Login, Register, ForgotPassword)
+        ├── utils/ (api.js, contactLinks.js, checkoutHelper.js, analyticsHelper.js, exportCsvHelper.js, generateInvoice.js, useSeo.js)
+        ├── components/ (Navbar, Footer, Hero, SocialIcons, ToastNotification, ConfirmModal, FaqSection, ServiceWorkflowSection, ServiceCheckoutBox, AdminTabNav, AdminAnalyticsPanel, AdminOrdersList, AdminProducts, AdminCoupons, AdminBanners, AdminReviews, AdminKycList, AdminHelplineChat, AdminOwnerPanel, LiveHelplineChat, analytics/, checkout/, chat/, home/, kyc/, orders/, owner/, profile/)
+        └── pages/ (Services, ServiceDetails, DigitalProducts, DigitalProductDetails, AboutUs, CartAndCheckout, OrderTracking, UserProfile, AdminDashboard, LegalPage, ServiceOverviewPage, Login, Register, ForgotPassword, NotFound)
+```
+
+---
+
+## ⚙️ Production & Cloud Environment Setup (24/7 Live Hosting)
+
+### 1. Backend Environment (`server/.env`)
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret_key
+OWNER_EMAIL=your_master_owner_email@gmail.com
+GOOGLE_CLIENT_ID=your_google_oauth_client_https://googleusercontent.com
+GMAIL_WEBHOOK_URL=https://google.com
+EMAIL_USER=yourgmail@gmail.com
+EMAIL_PASS=your_16_digit_google_app_password
+STORE_ID=your_sslcommerz_store_id
+STORE_PASSWD=your_sslcommerz_store_password
+IS_LIVE=false
+BACKEND_URL=https://onrender.com
+FRONTEND_URL=https://vercel.app
+```
+
+### 2. Frontend Environment (`client/.env`)
+```env
+VITE_API_URL=https://onrender.com
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_https://googleusercontent.com
 ```

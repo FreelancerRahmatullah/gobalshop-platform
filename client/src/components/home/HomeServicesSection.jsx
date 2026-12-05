@@ -15,9 +15,7 @@ export default function HomeServicesSection() {
   const dbServices = Array.isArray(products)
     ? products.filter((p) => p.category === "Service" || p.isService)
     : [];
-  const serviceList = (
-    dbServices.length > 0 ? dbServices : defaultServices
-  ).slice(0, 4);
+  const serviceList = [...defaultServices, ...dbServices].slice(0, 6);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
