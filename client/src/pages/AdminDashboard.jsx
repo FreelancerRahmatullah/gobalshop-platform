@@ -13,19 +13,26 @@ import AdminCoupons from "../components/AdminCoupons";
 import AdminOrdersList from "../components/AdminOrdersList";
 
 export default function AdminDashboard() {
-  const { user } = useContext(AppContext);
+  const { user, showToast } = useContext(AppContext);
   const [orders, setOrders] = useState([]);
+  const [syncing, setSyncing] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
     return sessionStorage.getItem("adminActiveTab") || "orders";
   });
 
   // সব কাস্টমারের অর্ডার লোড করা হচ্ছে
-  const loadAllOrders = async () => {
+  const loadAllOrders = async (isManualSync = false) => {
+    if (isManualSync) setSyncing(true);
     try {
       const { data } = await API.get("/payments/orders");
       setOrders(Array.isArray(data) ? data : []);
+      if (isManualSync) {
+        showToast?.("Live dashboard data synced!", "success");
+      }
     } catch (error) {
       console.error("Failed to load orders:", error);
+    } finally {
+      if (isManualSync) setSyncing(false);
     }
   };
 
@@ -50,28 +57,8 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-slate-50/60 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* টপ হেডার বার */}
+        {/* টপ হেডার বার (বাম পাশে টাইটেল, ডান পাশে লাইভ সিঙ্ক ও স্ট্যাটাস কার্ড) */}
         <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={loadAllOrders}
-              className="bg-slate-900 hover:bg-primary text-white text-xs font-black px-4 py-2.5 rounded-xl cursor-pointer transition-colors"
-            >
-              ↻ Sync Live Data
-            </button>
-
-            <div className="text-left sm:text-right bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200/70">
-              <span className="text-[10px] font-black text-emerald-600 flex items-center sm:justify-end">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5" />
-                System Operational
-              </span>
-              <span className="text-xs font-black text-slate-900 block mt-0.5">
-                {user.name}
-              </span>
-            </div>
-          </div>
-
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-primary bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
               Enterprise Control Hub
@@ -85,16 +72,28 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          <div className="text-left sm:text-right bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200/70">
-            <span className="text-[10px] font-bold uppercase text-slate-400 block">
-              Logged in as
-            </span>
-            <span className="text-xs font-black text-slate-900">
-              {user.name}
-            </span>
-            <span className="text-[10px] font-bold text-emerald-600 block">
-              {user.isOwner ? "👑 Master Site Owner" : "🛡️ Authorized Admin"}
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={() => loadAllOrders(true)}
+              className="bg-slate-900 hover:bg-primary text-white text-xs font-black px-4 py-2.5 rounded-xl cursor-pointer transition-colors disabled:opacity-50"
+            >
+              {syncing ? "↻ Syncing..." : "↻ Sync Live Data"}
+            </button>
+
+            <div className="text-left sm:text-right bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200/70">
+              <span className="text-[10px] font-black text-emerald-600 flex items-center sm:justify-end">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5" />
+                System Operational
+              </span>
+              <span className="text-xs font-black text-slate-900 block mt-0.5">
+                {user.name}
+              </span>
+              <span className="text-[10px] font-bold text-slate-500 block">
+                {user.isOwner ? "👑 Master Site Owner" : "🛡️ Authorized Admin"}
+              </span>
+            </div>
           </div>
         </div>
 
