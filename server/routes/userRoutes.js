@@ -50,7 +50,7 @@ router.post("/send-otp", async (req, res) => {
       expiresAt: Date.now() + 10 * 60 * 1000,
     });
 
-    await transporter.sendMail({
+    await sendAutoEmail({
       from: `"GobalShop.com Security" <${process.env.EMAIL_USER}>`,
       to: cleanEmail,
       subject: `${otpCode} is your GobalShop.com Verification Code`,
@@ -64,36 +64,7 @@ router.post("/send-otp", async (req, res) => {
 });
 
 // নতুন যোগ করা: পাসওয়ার্ড ভুলে গেলে ৬ সংখ্যার রিকভারি OTP পাঠানো
-router.post("/forgot-password", async (req, res) => {
-  try {
-    const cleanEmail = (req.body.email || "").toLowerCase().trim();
-    const user = await User.findOne({ email: cleanEmail });
-    if (!user) {
-      return res
-        .status(404)
-        .json({ message: "No account found with this email." });
-    }
 
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-    resetOtpStore.set(cleanEmail, {
-      otp: otpCode,
-      expiresAt: Date.now() + 10 * 60 * 1000,
-    });
-
-    await transporter.sendMail({
-      from: `"GobalShop.com Security" <${process.env.EMAIL_USER}>`,
-      to: cleanEmail,
-      subject: `${otpCode} is your Password Reset Code - GobalShop.com`,
-      html: `<h2>Password Recovery Code: <strong>${otpCode}</strong></h2><p>Valid for 10 minutes.</p>`,
-    });
-
-    res.json({ message: `✅ 6-digit recovery code sent to ${cleanEmail}` });
-  } catch (error) {
-    res.status(500).json({ message: "Failed to send reset code." });
-  }
-});
-
-// নতুন যোগ করা: OTP যাচাই করে নতুন পাসওয়ার্ড সেট করা
 router.post("/forgot-password", async (req, res) => {
   try {
     const cleanEmail = (req.body.email || "").toLowerCase().trim();
