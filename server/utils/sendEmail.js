@@ -1,17 +1,30 @@
 const nodemailer = require("nodemailer");
 
 const sendAutoEmail = async ({ to, subject, html }) => {
-  // ১. লাইভ Render সার্ভারে থাকলে HTTPS Gmail Webhook দিয়ে ১ সেকেন্ডে ইমেইল পাঠাবে
+  // ১. লাইভ Render সার্ভারে থাকলে Google Apps Script GET রিকোয়েস্ট দিয়ে ইমেইল পাঠাবে
   if (process.env.GMAIL_WEBHOOK_URL) {
-    const response = await fetch(process.env.GMAIL_WEBHOOK_URL.trim(), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ to: to.trim(), subject, html }),
+    const baseUrl = process.env.GMAIL_WEBHOOK_URL.trim();
+    const params = new URLSearchParams({
+      to: to.trim(),
+      subject,
+      html,
     });
 
-    const result = await response.json().catch(() => ({}));
+    const response = await fetch(`${baseUrl}?${params.toString()}`, {
+      method: "GET",
+      redirect: "follow",
+    });
+
+    const text = await response.text();
+    let result = {};
+    try {
+      result = JSON.parse(text);
+    } catch {
+      throw new Error("Invalid response from Gmail Script. Check GMAIL_WEBHOOK_URL (/exec link).");
+    }
+
     if (!response.ok || result.success === false) {
-      throw new Error(result.error || "Gmail Webhook failed to send email.");
+      throw new Error(result.error || "Gmail Script failed to send email.");
     }
     return;
   }
