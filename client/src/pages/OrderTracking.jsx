@@ -5,6 +5,7 @@ import { AppContext } from "../context/AppContext";
 import API from "../utils/api";
 import OrderCard from "../components/orders/OrderCard";
 import OrderTrackerHeader from "../components/orders/OrderTrackerHeader";
+import ConfirmModal from "../components/ConfirmModal";
 import useSeo from "../utils/useSeo";
 
 const ORDERS_PER_PAGE = 5;
@@ -12,7 +13,8 @@ const ORDERS_PER_PAGE = 5;
 export default function OrderTracking() {
   useSeo({
     title: "My Orders & Live Delivery Tracker",
-    description: "Track your software projects, download PDF invoices, and manage your digital purchases.",
+    description:
+      "Track your software projects, download PDF invoices, and manage your digital purchases.",
     canonicalPath: "/orders",
   });
 
@@ -22,6 +24,7 @@ export default function OrderTracking() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [cancelOrderId, setCancelOrderId] = useState(null);
 
   const fetchMyOrders = async () => {
     try {
@@ -38,18 +41,29 @@ export default function OrderTracking() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("payment") === "success") {
       clearCart?.();
-      showToast?.("Payment successful! Your order has been confirmed.", "success");
+      showToast?.(
+        "Payment successful! Your order has been confirmed.",
+        "success",
+      );
       window.history.replaceState({}, document.title, "/orders");
     }
     if (user && !user.isAdmin && !user.isOwner) fetchMyOrders();
   }, [user]);
 
-  const handleCancelOrder = async (orderId) => {
-    if (!window.confirm("Are you sure you want to cancel this pending order?")) return;
+  // বাটনে ক্লিক করলে সুন্দর কাস্টম পপ-আপ ওপেন হবে
+  const handleCancelOrder = (orderId) => {
+    setCancelOrderId(orderId);
+  };
+
+  // কাস্টমার পপ-আপে "Yes, Cancel Order" চাপলে অর্ডারটি ক্যান্সেল হবে
+  const confirmCancelOrder = async () => {
+    const orderId = cancelOrderId;
+    setCancelOrderId(null);
+    if (!orderId) return;
 
     const previousOrders = [...orders];
     setOrders((prev) =>
-      prev.map((o) => (o._id === orderId ? { ...o, status: "Cancelled" } : o))
+      prev.map((o) => (o._id === orderId ? { ...o, status: "Cancelled" } : o)),
     );
 
     try {
@@ -58,15 +72,21 @@ export default function OrderTracking() {
       fetchMyOrders();
     } catch (error) {
       setOrders(previousOrders);
-      showToast?.(error.response?.data?.message || "Could not cancel order.", "error");
+      showToast?.(
+        error.response?.data?.message || "Could not cancel order.",
+        "error",
+      );
     }
   };
 
   const orderCounts = {
     All: orders.length,
-    Pending: orders.filter((o) => (o.status || "Pending") === "Pending" && !o.isDelivered).length,
+    Pending: orders.filter(
+      (o) => (o.status || "Pending") === "Pending" && !o.isDelivered,
+    ).length,
     Processing: orders.filter((o) => o.status === "Processing").length,
-    Delivered: orders.filter((o) => o.status === "Delivered" || o.isDelivered).length,
+    Delivered: orders.filter((o) => o.status === "Delivered" || o.isDelivered)
+      .length,
     Cancelled: orders.filter((o) => o.status === "Cancelled").length,
   };
 
@@ -77,22 +97,34 @@ export default function OrderTracking() {
     if (!q) return matchStatus;
 
     const shortId = o._id?.slice(-8).toLowerCase() || "";
-    const itemsText = (o.orderItems || []).map((i) => i.title?.toLowerCase()).join(" ");
+    const itemsText = (o.orderItems || [])
+      .map((i) => i.title?.toLowerCase())
+      .join(" ");
     return matchStatus && (shortId.includes(q) || itemsText.includes(q));
   });
 
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ORDERS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredOrders.length / ORDERS_PER_PAGE),
+  );
   const safePage = Math.min(currentPage, totalPages);
   const startIndex = (safePage - 1) * ORDERS_PER_PAGE;
-  const paginatedOrders = filteredOrders.slice(startIndex, startIndex + ORDERS_PER_PAGE);
+  const paginatedOrders = filteredOrders.slice(
+    startIndex,
+    startIndex + ORDERS_PER_PAGE,
+  );
 
   if (user?.isAdmin || user?.isOwner) return <Navigate to="/admin" replace />;
 
   if (!user) {
     return (
       <div className="text-center py-20 space-y-4">
-        <p className="text-sm font-bold text-slate-600">Please login to view your orders.</p>
-        <Link to="/login" className="btn-primary px-6 py-2.5 text-xs">Login Now</Link>
+        <p className="text-sm font-bold text-slate-600">
+          Please login to view your orders.
+        </p>
+        <Link to="/login" className="btn-primary px-6 py-2.5 text-xs">
+          Login Now
+        </Link>
       </div>
     );
   }
@@ -109,11 +141,18 @@ export default function OrderTracking() {
       />
 
       {loading ? (
-        <div className="text-center py-16 text-xs font-bold text-slate-400">Loading your orders...</div>
+        <div className="text-center py-16 text-xs font-bold text-slate-400">
+          Loading your orders...
+        </div>
       ) : paginatedOrders.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-100 p-12 text-center space-y-3">
-          <p className="text-sm font-bold text-slate-700">No orders found matching your filter.</p>
-          <Link to="/digital-products" className="inline-block btn-primary px-5 py-2.5 text-xs">
+          <p className="text-sm font-bold text-slate-700">
+            No orders found matching your filter.
+          </p>
+          <Link
+            to="/digital-products"
+            className="inline-block btn-primary px-5 py-2.5 text-xs"
+          >
             Browse Digital Products & Services
           </Link>
         </div>
@@ -125,7 +164,10 @@ export default function OrderTracking() {
               order={order}
               onCancelOrder={handleCancelOrder}
               onReviewSuccess={() =>
-                showToast?.("Thank you! Your verified review has been published.", "success")
+                showToast?.(
+                  "Thank you! Your verified review has been published.",
+                  "success",
+                )
               }
             />
           ))}
@@ -157,6 +199,16 @@ export default function OrderTracking() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        isOpen={Boolean(cancelOrderId)}
+        title="Cancel Pending Order?"
+        message="Are you sure you want to cancel this pending order? This action cannot be undone."
+        confirmText="Yes, Cancel Order"
+        cancelText="Keep Order"
+        isDanger={true}
+        onConfirm={confirmCancelOrder}
+        onCancel={() => setCancelOrderId(null)}
+      />
     </div>
   );
 }
