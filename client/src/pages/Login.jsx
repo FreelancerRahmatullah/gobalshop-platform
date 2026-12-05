@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, ArrowRight, Globe } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
 import { Capacitor } from "@capacitor/core";
-import { GoogleAuth } from "@codetrix-studio/capacitor-google-auth";
+import { SocialLogin } from "@capgo/capacitor-social-login";
 import { AppContext } from "../context/AppContext";
 import API from "../utils/api";
 import useSeo from "../utils/useSeo";
@@ -27,10 +27,10 @@ export default function Login() {
 
   useEffect(() => {
     if (isNativeApp) {
-      GoogleAuth.initialize({
-        clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-        scopes: ["profile", "email"],
-        grantOfflineAccess: true,
+      SocialLogin.initialize({
+        google: {
+          webClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        },
       });
     }
   }, [isNativeApp]);
@@ -77,12 +77,15 @@ export default function Login() {
   // ৩. মোবাইল অ্যাপের জন্য নেটিভ Google Sign-In হ্যান্ডলার
   const handleNativeGoogleSignIn = async () => {
     try {
-      const googleUser = await GoogleAuth.signIn();
-      const idToken = googleUser?.authentication?.idToken;
+      const res = await SocialLogin.login({
+        provider: "google",
+        options: {},
+      });
+      const idToken = res?.result?.idToken;
       if (!idToken) throw new Error("Could not retrieve Google ID Token.");
       await processGoogleToken(idToken);
     } catch (error) {
-      showToast?.(error.message || "Native Google Sign-In cancelled.", "error");
+      showToast?.(error.message || "Google Sign-In cancelled.", "error");
     }
   };
 

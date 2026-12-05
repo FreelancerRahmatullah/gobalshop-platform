@@ -8,7 +8,7 @@ android {
 }
 
 dependencies {
-    implementation project(':codetrix-studio-capacitor-google-auth')
+    implementation project(':capgo-capacitor-social-login')
 
 }
 
