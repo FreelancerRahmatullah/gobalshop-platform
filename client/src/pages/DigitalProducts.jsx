@@ -17,6 +17,15 @@ const defaultDigitalProducts =
 
 const CATEGORIES = ["All", "Source Code", "UI/UX Kits", "AI & Tools", "Plugins & APIs"];
 
+// সার্ভিস আইটেমগুলোকে ডিজিটাল প্রোডাক্ট পেজ থেকে বাদ দেওয়ার ফাংশন (যাতে ভাঙা ছবির কার্ড না আসে)
+const SERVICE_KEYWORDS = [
+  "web development",
+  "website management",
+  "app development",
+  "seo & server",
+  "service",
+];
+
 export default function DigitalProducts() {
   useSeo({
     title: "Ready-to-Use Source Codes, UI Kits & Digital Assets",
@@ -30,10 +39,15 @@ export default function DigitalProducts() {
   const navigate = useNavigate();
   const banners = JSON.parse(localStorage.getItem("siteBanners") || "{}");
 
-  // ডাটাবেসের ডিজিটাল প্রোডাক্ট ও ডিফল্ট প্রোডাক্ট একত্র করা হচ্ছে
+  // ডাটাবেস থেকে শুধুমাত্র আসল ডিজিটাল প্রোডাক্টগুলো নেওয়া হচ্ছে (সার্ভিস বাদ দিয়ে)
   const dbDigital = Array.isArray(products)
-    ? products.filter((p) => p.category !== "Service" && !p.isService)
+    ? products.filter((p) => {
+        if (p.isService) return false;
+        const cat = (p.category || "").toLowerCase();
+        return !SERVICE_KEYWORDS.some((kw) => cat.includes(kw));
+      })
     : [];
+
   const allProducts = dbDigital.length > 0 ? dbDigital : defaultDigitalProducts;
 
   const filteredProducts = allProducts.filter((item) => {
@@ -55,12 +69,11 @@ export default function DigitalProducts() {
     }
     addToCart(item);
   };
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-10">
-      {/* ইন্টারন্যাশনাল লাইট এন্টারপ্রাইজ হিরো ব্যানার (আগের কালো ব্যানারের বদলে) */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
+      {/* উপরের ব্যানার: আগের ডিজাইন ঠিক রেখে শুধু ব্যাকগ্রাউন্ড হালকা Light Enterprise করা হয়েছে */}
       <div
-        className="bg-gradient-to-br from-slate-50 via-white to-emerald-50/75 rounded-3xl p-8 sm:p-14 border border-slate-200/90 shadow-xs space-y-5 relative overflow-hidden"
+        className="bg-gradient-to-br from-slate-50 via-white to-emerald-50/80 rounded-3xl p-8 sm:p-12 border border-slate-200/90 shadow-xs space-y-4 relative overflow-hidden"
         style={
           banners.digitalBanner
             ? {
@@ -71,7 +84,7 @@ export default function DigitalProducts() {
             : {}
         }
       >
-        <span className="inline-flex items-center space-x-1.5 bg-emerald-50 text-primary border border-emerald-200 text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full">
+        <span className="inline-flex items-center space-x-1.5 bg-emerald-50 text-primary border border-emerald-200 text-[11px] font-black px-3.5 py-1 rounded-full">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Instant Digital Download Store</span>
         </span>
@@ -80,27 +93,23 @@ export default function DigitalProducts() {
           Ready-to-Use <span className="text-primary">Source Codes, UI Kits</span> & Digital Assets
         </h1>
 
-        <p className="text-xs sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-          Launch faster with production-tested MERN applications, Figma SaaS UI systems, and commercial developer boilerplates.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-bold text-slate-700">
-          <span className="bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-full inline-flex items-center space-x-1.5 shadow-2xs">
-            <Download className="w-3.5 h-3.5 text-primary" />
+        <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-bold text-slate-600">
+          <span className="inline-flex items-center space-x-1.5">
+            <Download className="w-4 h-4 text-primary" />
             <span>Instant Download</span>
           </span>
-          <span className="bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-full inline-flex items-center space-x-1.5 shadow-2xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
+          <span className="inline-flex items-center space-x-1.5">
+            <ShieldCheck className="w-4 h-4 text-sky-600" />
             <span>Commercial License</span>
           </span>
-          <span className="bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-full inline-flex items-center space-x-1.5 shadow-2xs">
-            <Zap className="w-3.5 h-3.5 text-amber-500" />
+          <span className="inline-flex items-center space-x-1.5">
+            <Zap className="w-4 h-4 text-amber-500" />
             <span>Lifetime Updates</span>
           </span>
         </div>
       </div>
 
-      {/* ক্যাটাগরি ফিল্টার ও প্রোডাক্ট গ্রিড */}
+      {/* ক্যাটাগরি ফিল্টার ও ৬টি ডিজিটাল প্রোডাক্ট কার্ড */}
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs space-y-6">
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => (
@@ -137,6 +146,10 @@ export default function DigitalProducts() {
                     <img
                       src={item.image || "/logo.png"}
                       alt={item.title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "/logo.png";
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     {item.badge && (
