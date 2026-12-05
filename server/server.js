@@ -23,6 +23,9 @@ app.set("trust proxy", 1);
 // ১. স্মার্ট ও নিরাপদ CORS কনফিগারেশন (Vercel ডোমেইন + SSLCommerz কলব্যাক সাপোর্ট)
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://localhost",
+  "https://localhost",
+  "capacitor://localhost",
   "https://vercel.app",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
@@ -50,7 +53,6 @@ app.use(cors(corsOptions));
 // ২. বডি পার্সার (ডাটাবেস সুরক্ষায় 5MB লিমিট)
 app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ limit: "5mb", extended: true }));
-
 
 // ৩. হাই-সিকিউরিটি ফায়ারওয়াল লেয়ার সক্রিয় করা হলো
 applySecurityFirewall(app);
