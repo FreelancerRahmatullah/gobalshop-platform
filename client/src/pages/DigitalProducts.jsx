@@ -1,115 +1,117 @@
 import React, { useState, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  Sparkles,
-  Download,
-  ShieldCheck,
   ShoppingCart,
   Star,
+  Download,
+  ShieldCheck,
   Zap,
+  Sparkles,
 } from "lucide-react";
 import { AppContext } from "../context/AppContext";
-import { useNavigate, Link } from "react-router-dom";
-import { DEFAULT_DIGITAL_ITEMS } from "../data/digitalData";
+import * as digitalDataModule from "../data/digitalData";
 import useSeo from "../utils/useSeo";
 
-const FALLBACK_IMG = "https://pexels.com";
+const defaultDigitalProducts =
+  Object.values(digitalDataModule).find((val) => Array.isArray(val)) || [];
+
+const CATEGORIES = ["All", "Source Code", "UI/UX Kits", "AI & Tools", "Plugins & APIs"];
 
 export default function DigitalProducts() {
   useSeo({
-  title: 'Commercial Source Codes & Digital Assets',
-  description: 'Buy production-ready SaaS starter kits, e-commerce scripts, API modules, and UI/UX kits with instant download.',
-  keywords: 'Buy Source Code, React SaaS Kit, Node.js Script, UI UX Kit',
-  canonicalPath: '/digital-products'
-});
+    title: "Ready-to-Use Source Codes, UI Kits & Digital Assets",
+    description:
+      "Instant download MERN e-commerce source codes, SaaS Figma UI kits, AI tools, and commercial plugins on GobalShop.com.",
+    canonicalPath: "/digital-products",
+  });
 
-  const { products, addToCart } = useContext(AppContext);
+  const { products, addToCart, user, showToast } = useContext(AppContext);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const navigate = useNavigate();
-
   const banners = JSON.parse(localStorage.getItem("siteBanners") || "{}");
 
-  const dbDigitalItems = products.filter((p) => p.productType === "Digital");
-  const displayItems =
-    dbDigitalItems.length > 0 ? dbDigitalItems : DEFAULT_DIGITAL_ITEMS;
-  const categories = [
-    "All",
-    ...new Set(displayItems.map((item) => item.category)),
-  ];
+  // ডাটাবেসের ডিজিটাল প্রোডাক্ট ও ডিফল্ট প্রোডাক্ট একত্র করা হচ্ছে
+  const dbDigital = Array.isArray(products)
+    ? products.filter((p) => p.category !== "Service" && !p.isService)
+    : [];
+  const allProducts = dbDigital.length > 0 ? dbDigital : defaultDigitalProducts;
 
-  const filteredAssets =
-    selectedCategory === "All"
-      ? displayItems
-      : displayItems.filter((item) => item.category === selectedCategory);
+  const filteredProducts = allProducts.filter((item) => {
+    if (selectedCategory === "All") return true;
+    return (item.category || "").toLowerCase() === selectedCategory.toLowerCase();
+  });
 
   const handleBuyNow = (item) => {
+    if (user?.isAdmin || user?.isOwner) {
+      return showToast?.("Staff accounts cannot place orders.", "error");
+    }
     addToCart(item);
     navigate("/cart");
   };
 
+  const handleAdd = (item) => {
+    if (user?.isAdmin || user?.isOwner) {
+      return showToast?.("Staff accounts cannot place orders.", "error");
+    }
+    addToCart(item);
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-8">
-      {/* ১. উপরের হিরো ব্যানার (আলাদা ব্যাকগ্রাউন্ড সহ) */}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-10">
+      {/* ইন্টারন্যাশনাল লাইট এন্টারপ্রাইজ হিরো ব্যানার (আগের কালো ব্যানারের বদলে) */}
       <div
-        className="bg-slate-900 rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-md"
+        className="bg-gradient-to-br from-slate-50 via-white to-emerald-50/75 rounded-3xl p-8 sm:p-14 border border-slate-200/90 shadow-xs space-y-5 relative overflow-hidden"
         style={
-          banners.digitalHero
+          banners.digitalBanner
             ? {
-                backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.78)), url(${banners.digitalHero})`,
+                backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.90), rgba(248, 250, 252, 0.94)), url(${banners.digitalBanner})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }
             : {}
         }
       >
-        <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center space-x-2 bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
-            <Sparkles className="w-3.5 h-3.5" />{" "}
-            <span>Instant Digital Download Store</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
-            Ready-to-Use{" "}
-            <span className="text-primary">Source Codes, UI Kits</span> &
-            Digital Assets
-          </h1>
-          <div className="flex flex-wrap gap-5 pt-2 text-xs font-bold text-slate-300">
-            <span className="flex items-center">
-              <Download className="w-4 h-4 text-primary mr-1.5" /> Instant
-              Download
-            </span>
-            <span className="flex items-center">
-              <ShieldCheck className="w-4 h-4 text-primary mr-1.5" /> Commercial
-              License
-            </span>
-            <span className="flex items-center">
-              <Zap className="w-4 h-4 text-amber-400 mr-1.5" /> Lifetime Updates
-            </span>
-          </div>
+        <span className="inline-flex items-center space-x-1.5 bg-emerald-50 text-primary border border-emerald-200 text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Instant Digital Download Store</span>
+        </span>
+
+        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight max-w-3xl leading-tight">
+          Ready-to-Use <span className="text-primary">Source Codes, UI Kits</span> & Digital Assets
+        </h1>
+
+        <p className="text-xs sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+          Launch faster with production-tested MERN applications, Figma SaaS UI systems, and commercial developer boilerplates.
+        </p>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-bold text-slate-700">
+          <span className="bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-full inline-flex items-center space-x-1.5 shadow-2xs">
+            <Download className="w-3.5 h-3.5 text-primary" />
+            <span>Instant Download</span>
+          </span>
+          <span className="bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-full inline-flex items-center space-x-1.5 shadow-2xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
+            <span>Commercial License</span>
+          </span>
+          <span className="bg-white border border-slate-200/90 px-3.5 py-1.5 rounded-full inline-flex items-center space-x-1.5 shadow-2xs">
+            <Zap className="w-3.5 h-3.5 text-amber-500" />
+            <span>Lifetime Updates</span>
+          </span>
         </div>
       </div>
 
-      {/* ২. নিচের ডিজিটাল প্রোডাক্ট কন্টেইনার বক্স (৩য় ছবির মতো আলাদা ব্যাকগ্রাউন্ড সহ) */}
-      <div
-        className="rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xs bg-slate-100/70 space-y-8"
-        style={
-          banners.digitalGrid
-            ? {
-                backgroundImage: `linear-gradient(rgba(248, 250, 252, 0.85), rgba(248, 250, 252, 0.85)), url(${banners.digitalGrid})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
-            : {}
-        }
-      >
-        {/* Category Filter Buttons */}
+      {/* ক্যাটাগরি ফিল্টার ও প্রোডাক্ট গ্রিড */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs space-y-6">
         <div className="flex flex-wrap gap-2">
-          {categories.map((cat) => (
+          {CATEGORIES.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${
                 selectedCategory === cat
-                  ? "bg-primary text-white shadow-xs"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                  ? "bg-primary text-white shadow-2xs"
+                  : "bg-slate-50 text-slate-600 border border-slate-200/80 hover:bg-slate-100"
               }`}
             >
               {cat}
@@ -117,101 +119,94 @@ export default function DigitalProducts() {
           ))}
         </div>
 
-        {/* Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredAssets.map((item) => (
-            <div
-              key={item._id}
-              className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group"
-            >
-              <div>
-                <div className="relative aspect-video bg-slate-100 overflow-hidden">
-                  <Link
-                    to={`/digital-products/${item._id}`}
-                    className="block relative aspect-video bg-slate-100 overflow-hidden cursor-pointer"
-                  >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProducts.map((item, idx) => {
+            const detailUrl = `/digital-products/${item._id || item.id || idx}`;
+            const discountPct =
+              item.originalPrice && item.price < item.originalPrice
+                ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
+                : null;
+
+            return (
+              <div
+                key={item._id || item.id || idx}
+                className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+              >
+                <div>
+                  <Link to={detailUrl} className="block relative aspect-video bg-slate-100 overflow-hidden">
                     <img
-                      src={item.image || FALLBACK_IMG}
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = FALLBACK_IMG;
-                      }}
+                      src={item.image || "/logo.png"}
                       alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <span className="absolute top-3 left-3 bg-slate-900/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase">
-                      {item.brand || "Digital"}
-                    </span>
-                    {item.fileType && (
-                      <span className="absolute bottom-3 right-3 bg-white/95 text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs">
-                        {item.fileType}
+                    {item.badge && (
+                      <span className="absolute top-3 left-3 bg-slate-900/90 text-white text-[9px] font-black uppercase px-2.5 py-1 rounded-md">
+                        {item.badge}
+                      </span>
+                    )}
+                    {item.techTag && (
+                      <span className="absolute bottom-2.5 right-2.5 bg-white/95 text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-2xs">
+                        {item.techTag}
                       </span>
                     )}
                   </Link>
-                  <span className="absolute top-3 left-3 bg-slate-900/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase">
-                    {item.brand || "Digital"}
-                  </span>
-                  {item.fileType && (
-                    <span className="absolute bottom-3 right-3 bg-white/95 text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs">
-                      {item.fileType}
-                    </span>
-                  )}
+
+                  <div className="p-5 space-y-2">
+                    <div className="flex items-center justify-between text-[10px] font-black uppercase">
+                      <span className="text-primary">{item.category || "Source Code"}</span>
+                      <span className="text-amber-500 inline-flex items-center">
+                        <Star className="w-3 h-3 fill-current mr-0.5" />
+                        {Number(item.rating || 5).toFixed(1)}
+                      </span>
+                    </div>
+
+                    <Link to={detailUrl}>
+                      <h3 className="text-sm sm:text-base font-black text-slate-900 hover:text-primary transition-colors line-clamp-2">
+                        {item.title}
+                      </h3>
+                    </Link>
+                  </div>
                 </div>
 
-                <div className="p-6 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-primary uppercase">
-                      {item.category}
-                    </span>
-                    <span className="flex items-center font-bold text-slate-600">
-                      <Star className="w-3.5 h-3.5 text-amber-400 fill-current mr-1" />{" "}
-                      5.0
+                <div className="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-100">
+                  <div>
+                    {item.originalPrice && (
+                      <div className="flex items-center space-x-1.5 text-[11px]">
+                        <span className="text-slate-400 line-through font-semibold">
+                          ${Number(item.originalPrice).toFixed(2)}
+                        </span>
+                        {discountPct && (
+                          <span className="text-red-500 font-black">-{discountPct}%</span>
+                        )}
+                      </div>
+                    )}
+                    <span className="text-xl font-black text-slate-900">
+                      ${Number(item.price || 0).toFixed(2)}
                     </span>
                   </div>
-                  <Link to={`/digital-products/${item._id}`}>
-                    <h3 className="font-extrabold text-slate-900 text-base line-clamp-2 group-hover:text-primary transition-colors cursor-pointer">
-                      {item.title}
-                    </h3>
-                  </Link>
+
+                  <div className="flex items-center space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAdd(item)}
+                      className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition-colors"
+                      title="Add to Cart"
+                    >
+                      <ShoppingCart className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleBuyNow(item)}
+                      className="bg-primary hover:bg-emerald-600 text-white text-xs font-black px-4 py-2.5 rounded-xl cursor-pointer transition-colors shadow-2xs"
+                    >
+                      Buy Now
+                    </button>
+                  </div>
                 </div>
               </div>
-
-            <div className="px-6 pb-6 pt-3 border-t border-slate-50 flex items-center justify-between">
-              <div>
-                {item.originalPrice > item.price && (
-                  <div className="flex items-center space-x-1.5 mb-0.5">
-                    <span className="text-xs text-slate-400 line-through">
-                      ${Number(item.originalPrice).toFixed(2)}
-                    </span>
-                    <span className="bg-red-100 text-red-600 text-[10px] font-black px-1.5 py-0.5 rounded">
-                      -{Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}%
-                    </span>
-                  </div>
-                )}
-                <span className="text-2xl font-black text-slate-950">
-                  ${Number(item.price).toFixed(2)}
-                </span>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <button 
-                  onClick={() => addToCart(item)} 
-                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" 
-                  title="Add to Cart"
-                >
-                  <ShoppingCart className="w-4 h-4" />
-                </button>
-                <button 
-                  onClick={() => handleBuyNow(item)} 
-                  className="bg-primary hover:bg-emerald-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer shadow-xs"
-                >
-                  Buy Now
-                </button>
-              </div>
-            </div>
-
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
