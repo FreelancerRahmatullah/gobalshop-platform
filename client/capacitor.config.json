@@ -1,0 +1,12 @@
+{
+  "appId": "com.gobalshop.app",
+  "appName": "GobalShop",
+  "webDir": "dist",
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "746926412415-kblkl6ecr46uj0cuq5fhv7o28co6j8qv.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
+    }
+  }
+}
