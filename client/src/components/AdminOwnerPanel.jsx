@@ -5,7 +5,6 @@ import API from "../utils/api";
 import OwnerProductReviewsCard from "./owner/OwnerProductReviewsCard";
 import OwnerSupportRatingsCard from "./owner/OwnerSupportRatingsCard";
 
-
 export default function AdminOwnerPanel() {
   const { user, showToast } = useContext(AppContext);
   const [users, setUsers] = useState([]);
@@ -13,7 +12,7 @@ export default function AdminOwnerPanel() {
   const [productReviews, setProductReviews] = useState([]);
   const [searchEmail, setSearchEmail] = useState("");
 
-  // ইউজার, হেল্পলাইন রেটিং এবং প্রোডাক্ট রিভিউ একসাথে লোড করা হচ্ছে
+  // ইউজার, হেল্পলাইন রেটিং এবং প্রোডাক্ট রিভিউ লোড করা হচ্ছে
   const loadData = async () => {
     try {
       const [usersRes, ratingsRes, productsRes] = await Promise.all([
@@ -25,7 +24,6 @@ export default function AdminOwnerPanel() {
       setUsers(Array.isArray(usersRes.data) ? usersRes.data : []);
       setRatings(Array.isArray(ratingsRes.data) ? ratingsRes.data : []);
 
-      // সব প্রোডাক্ট ও সার্ভিসের রিভিউগুলো একত্র করে productId সহ সাজানো হচ্ছে
       const allProducts = Array.isArray(productsRes.data) ? productsRes.data : [];
       const flattenedReviews = allProducts
         .flatMap((prod) =>
@@ -47,7 +45,7 @@ export default function AdminOwnerPanel() {
     loadData();
   }, []);
 
-  // প্রোডাক্ট বা সার্ভিস রিভিউ ডিলিট করার ফাংশন
+  // প্রোডাক্ট রিভিউ ডিলিট
   const handleDeleteProductReview = async (productId, reviewId) => {
     if (!window.confirm("Are you sure you want to permanently delete this review?")) return;
     try {
@@ -59,7 +57,7 @@ export default function AdminOwnerPanel() {
     }
   };
 
-  // হেল্পলাইন সাপোর্ট রেটিং ডিলিট করার ফাংশন
+  // হেল্পলাইন সাপোর্ট রেটিং ডিলিট
   const handleDeleteSupportRating = async (ratingId) => {
     if (!window.confirm("Are you sure you want to delete this support rating?")) return;
     try {
@@ -71,7 +69,7 @@ export default function AdminOwnerPanel() {
     }
   };
 
-  // সাব-অ্যাডমিন নিয়োগ বা বাতিল করার ফাংশন
+  // সাব-অ্যাডমিন নিয়োগ বা বাতিল
   const handleToggleAdmin = async (targetUser) => {
     const actionText = targetUser.isAdmin ? "REMOVE Admin access from" : "MAKE ADMIN";
     if (!window.confirm(`👑 Owner Action: Are you sure you want to ${actionText} ${targetUser.name}?`)) return;
@@ -85,7 +83,7 @@ export default function AdminOwnerPanel() {
     }
   };
 
-  // অ্যাডমিনের KYC যাচাই করার অনুমতি টগল
+  // KYC পারমিশন টগল
   const handleToggleKycPerm = async (targetUser) => {
     try {
       const { data } = await API.put(`/users/toggle-kyc-permission/${targetUser._id}`);
@@ -104,19 +102,16 @@ export default function AdminOwnerPanel() {
 
   return (
     <div className="space-y-6">
-      {/* ১. প্রোডাক্ট ও সার্ভিসে কাস্টমারদের দেওয়া রেটিং ও রিভিউ (ডিলিট বাটনসহ) */}
       <OwnerProductReviewsCard
         productReviews={productReviews}
         onDeleteReview={handleDeleteProductReview}
       />
 
-      {/* ২. লাইভ হেল্পলাইন সাপোর্ট রেটিং (ডিলিট বাটনসহ) */}
       <OwnerSupportRatingsCard
         ratings={ratings}
         onDeleteRating={handleDeleteSupportRating}
       />
 
-      {/* ৩. শুধুমাত্র Site Owner নতুন Admin বানাতে বা KYC পারমিশন দিতে পারবেন */}
       {user?.isOwner && (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
