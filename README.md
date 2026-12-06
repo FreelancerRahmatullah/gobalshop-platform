@@ -75,3 +75,30 @@ FRONTEND_URL=https://vercel.app
 VITE_API_URL=https://onrender.com
 VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_https://googleusercontent.com
 ```
+---
+
+## 📱 Mobile App Architecture & Build Guide (Capacitor Android/iOS)
+
+This repository includes a native mobile app wrapper configured via **Capacitor (`com.gobalshop.app`)** inside `client/android/`, connected directly to the live Render backend (`https://onrender.com`).
+
+### 1. Key Mobile App Files & Plugins
+- **Config:** `client/capacitor.config.json` (`appId: "com.gobalshop.app"`, `appName: "GobalShop"`, `webDir: "dist"`).
+- **Native Google Sign-In:** Uses `@capgo/capacitor-social-login` inside `client/src/pages/Login.jsx` (automatically switches between Web OAuth and Native Mobile Google Sign-In via `Capacitor.isNativePlatform()`).
+- **API & Auto-Logout:** `client/src/utils/api.js` enforces the live Render `/api` endpoint and auto-clears expired `401` tokens.
+- **CORS Allowed Mobile Origins (`server/server.js`):** `http://localhost`, `https://localhost`, `capacitor://localhost`.
+
+### 2. How to Rebuild `.apk` After Any Code Change
+Whenever frontend (`client/src/`) code is updated, run these commands inside `client/` and rebuild in **Android Studio**:
+```bash
+cd client
+npm run build
+npx cap sync android
+```
+Then open `client/android` in **Android Studio** → click **Build → Generate App Bundles or APKs → Generate APKs** → locate output at `client/android/app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## 🌍 Custom Domain & 24/7 Free Hosting Checklist (No Paid Hosting Needed)
+1. **Domain DNS & Vercel:** Add custom domain in **Vercel → Settings → Domains** and point `A` (`76.76.21.21`) & `CNAME` (`https://vercel-dns.com`) records from domain registrar.
+2. **Backend & OAuth:** Update `FRONTEND_URL` in Render, add custom domain to `allowedOrigins` in `server/server.js`, and add domain to **Google Cloud Console → Authorized JavaScript origins**.
+3. **Keep Render Awake 24/7:** Add `https://onrender.com` to **UptimeRobot** (5-minute ping) so the free backend never sleeps.

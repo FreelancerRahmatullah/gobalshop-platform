@@ -26,3 +26,9 @@
 ## 3. Cloud Infrastructure & Compliance Standards
 - **24/7 Cloud Hosting:** Hosted on **Vercel** (Frontend CDN with SPA rewrites) and **Render** (Backend API & Firewall) backed by **MongoDB Atlas**—operating globally 24/7.
 - **SEO & Legal Compliance:** Dynamic On-Page SEO, JSON-LD Schema, `sitemap.xml`, and built-in **Terms of Service, Privacy Policy, Refund & SLA Matrix, and AML Compliance** documentation.
+
+
+## 3. Cross-Platform Mobile App & Cloud Infrastructure
+- **Native Android & iOS Mobile App (`com.gobalshop.app`):** Powered by **Capacitor**, delivering the complete storefront, instant digital downloads, live order tracking, multi-currency checkout, and native **Google Sign-In** directly inside a mobile `.apk` / `.aab` application synced with the live cloud backend.
+- **24/7 Cloud Hosting:** Hosted on **Vercel** (Frontend CDN with SPA rewrites) and **Render** (Backend API & Firewall) backed by **MongoDB Atlas**—ready for instant custom domain connection without extra hosting fees.
+- **SEO & Legal Compliance:** Verified with **Google Search Console**, dynamic On-Page SEO, JSON-LD Schema, `sitemap.xml`, and built-in **Terms of Service, Privacy Policy, Refund & SLA Matrix, and AML Compliance** documentation.
