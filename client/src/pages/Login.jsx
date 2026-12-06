@@ -16,7 +16,8 @@ export default function Login() {
     canonicalPath: "/login",
   });
 
-  const { loginUser, showToast } = useContext(AppContext);
+  const appCtx = useContext(AppContext);
+  const { showToast } = appCtx || {};
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -31,43 +32,50 @@ export default function Login() {
         google: {
           webClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
         },
-      });
+      }).catch(() => {});
     }
   }, [isNativeApp]);
 
-  // ১. ইমেইল ও পাসওয়ার্ড লগইন
+  // ইউজার ডাটা সেভ করে হোম বা অ্যাডমিন প্যানেলে নেওয়ার নিরাপদ ফাংশন
+  const completeLoginSession = (userData) => {
+    localStorage.setItem("userInfo", JSON.stringify(userData));
+    if (typeof appCtx?.login === "function") appCtx.login(userData);
+    if (typeof appCtx?.loginUser === "function") appCtx.loginUser(userData);
+    if (typeof appCtx?.setUser === "function") appCtx.setUser(userData);
+
+    showToast?.(`Welcome back, ${userData.name}!`, "success");
+    navigate(userData.isAdmin || userData.isOwner ? "/admin" : "/");
+  };
+
+  // ১. ইমেইল ও পাসওয়ার্ড লগইন
   const handleEmailLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
       const { data } = await API.post("/users/login", { email, password });
-      loginUser(data);
-      showToast?.(`Welcome back, ${data.name}!`, "success");
-      navigate(data.isAdmin ? "/admin" : "/");
+      completeLoginSession(data);
     } catch (error) {
       showToast?.(
         error.response?.data?.message || "Invalid email or password.",
-        "error",
+        "error"
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // ২. ব্যাকএন্ডে Google টোকেন পাঠিয়ে লগইন সম্পন্ন করা
+  // ২. ব্যাকএন্ডে Google টোকেন পাঠিয়ে লগইন সম্পন্ন করা
   const processGoogleToken = async (idToken) => {
     setLoading(true);
     try {
       const { data } = await API.post("/users/google-login", {
         credential: idToken,
       });
-      loginUser(data);
-      showToast?.(`Signed in as ${data.name}!`, "success");
-      navigate(data.isAdmin ? "/admin" : "/");
+      completeLoginSession(data);
     } catch (error) {
       showToast?.(
         error.response?.data?.message || "Google authentication failed.",
-        "error",
+        "error"
       );
     } finally {
       setLoading(false);
@@ -99,7 +107,7 @@ export default function Login() {
           </p>
         </div>
 
-        {/* মোবাইল অ্যাপ হলে নেটিভ বাটন, ওয়েব হলে সাধারণ Google বাটন দেখাবে */}
+        {/* মোবাইল অ্যাপ হলে নেটিভ বাটন, ওয়েব হলে সাধারণ Google বাটন দেখাবে */}
         <div className="flex justify-center">
           {isNativeApp ? (
             <button

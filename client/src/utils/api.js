@@ -1,31 +1,21 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-});
+// মোবাইল অ্যাপ ও ওয়েবসাইট উভয়ের জন্য সরাসরি লাইভ Render ব্যাকএন্ড URL
+const LIVE_BACKEND_URL = "https://gobalshop-platform.onrender.com/api";
+const envUrl = import.meta.env.VITE_API_URL;
+const baseURL = envUrl && !envUrl.includes("localhost") ? envUrl : LIVE_BACKEND_URL;
 
+const API = axios.create({ baseURL });
 
-// শুধুমাত্র বর্তমান ট্যাবের sessionStorage থেকে টোকেন নেওয়া হবে
-API.interceptors.request.use((req) => {
-  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || 'null');
-  if (userInfo?.token) {
-    req.headers.Authorization = `Bearer ${userInfo.token}`;
-  }
-  return req;
-});
-
-// সেশন এক্সপায়ার বা অন্য ডিভাইসে লগইন হলে অটো-লগআউট
-API.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401 && error.response?.data?.code === 'SESSION_EXPIRED') {
-      sessionStorage.removeItem('userInfo');
-      localStorage.removeItem('userInfo');
-      alert(error.response.data.message);
-      window.location.href = '/login';
+API.interceptors.request.use((config) => {
+  const savedUser = localStorage.getItem("userInfo");
+  if (savedUser) {
+    const parsed = JSON.parse(savedUser);
+    if (parsed?.token) {
+      config.headers.Authorization = `Bearer ${parsed.token}`;
     }
-    return Promise.reject(error);
   }
-);
+  return config;
+});
 
 export default API;
