@@ -1,104 +1,146 @@
-# 🚀 GobalShop.com — Enterprise Web, App & Digital Asset Studio
+<div align="center">
 
-**GobalShop.com** is a live, cloud-hosted, full-stack digital engineering agency and commercial digital asset marketplace built on the **MERN Stack** (MongoDB, Express.js, React.js, Node.js). Designed with an **International Light Enterprise UI**, it delivers custom web/mobile software engineering, 24/7 server maintenance, and instant-download commercial source codes & UI/UX kits.
+# 🌐 GobalShop.com — Full-Stack Web & Native Mobile Commerce Ecosystem
+
+**An Enterprise-Grade MERN Stack Digital Marketplace, SaaS Agency Platform & Companion Native Android Application**
+
+[![Live Demo](https://shields.io)](https://vercel.app)
+[![Backend API](https://shields.io)](https://onrender.com)
+[![Android App](https://shields.io)](#cross-platform-mobile-app-architecture)
+[![Security](https://shields.io)](#enterprise-security--authentication)
+
+[Explore Live Platform](https://vercel.app) • [System Architecture](#system-architecture) • [Core Capabilities](#core-platform-capabilities) • [Quick Start](#local-development-setup)
+
+</div>
 
 ---
 
-## ✨ Complete Platform Architecture & Features
+## 📋 Executive Overview
 
-### 1. 🎨 International Light Enterprise UI & Global UX
-- **Light & Soft-Slate SaaS Theme:** Clean international design across Navbar (`Owner` / `Admin` / `Customer` badges + active order count badge), Hero Studio, Services (with 4-step workflow, trust badges, and merged default + custom database services), Verified Global Client Testimonials, Pre-Sale FAQ Accordion, Custom 404 Page, and Minimal Footer.
-- **Custom Enterprise Modals & Toasts (`ConfirmModal.jsx` & `ToastNotification.jsx`):** Replaces native browser `alert()` and `confirm()` dialogs with branded modals and animated toast notifications.
-- **Direct Official WhatsApp & Telegram (`contactLinks.js` & `SocialIcons.jsx`):** One-click `https://wa.me` and `https://t.me` links (including order-specific `Ask Update` links).
+**GobalShop.com** is a production-deployed, scalable full-stack web and mobile platform built to power modern digital asset marketplaces and software engineering agencies. Engineered from the ground up with the **MERN Stack (MongoDB, Express.js, React.js, Node.js)** and **Capacitor**, it delivers a unified experience across desktop browsers and native Android devices—complete with multi-currency checkout, automated PDF invoicing, real-time customer support, and an executive Admin Command Center.
 
-### 2. 🛡️ Enterprise Security, Gmail Webhook & Storage Optimization
-- **Application Firewall & Smart CORS (`securityFirewall.js` & `server.js`):** Protects APIs against brute-force attacks, DDoS spam, NoSQL/XSS injections, and malicious bots while permitting verified Vercel origins and SSLCommerz payment callbacks.
-- **Google OAuth 2.0 & HTTPS Gmail OTP (`sendEmail.js` & `userRoutes.js`):** Instant Google Sign-In, 6-Digit Gmail OTP Registration, **Forgot & Reset Password** OTP recovery via Google Apps Script HTTPS Webhook (with Nodemailer local fallback), and single-device session locking.
-- **MongoDB Auto-Cleanup & Junk Cleaner (`Order.js`, `Message.js`, `paymentRoutes.js`):** Automated TTL indexes purge abandoned unpaid orders (24h), cancelled orders (7d), and old chats (30d), paired with a 5MB payload cap and an Owner **One-Click Storage Optimizer**.
-
-### 3. 👑 Executive Admin, Owner & Customer Command Center
-- **Sticky Left Sidebar & Live Badges (`AdminTabNav.jsx`):** Real-time counters for pending orders, pending KYC reviews, and active Helpline chats, plus dedicated **Analytics & Sales** tab with Custom Date Range (`From → To`) charts and CSV/Excel exports.
-- **Multi-Currency Checkout, Instant File Delivery & Reviews:** Supports `USD, EUR, GBP, CAD, AUD, BDT` via SSLCommerz, promo coupons, Optimistic UI status updates, print-ready **PDF Invoices**, **1-Click Source Code / Repo Delivery Links** (`deliveryLink`), verified buyer reviews (auto-locked after submission), and Owner review/rating moderation.
-- **1-Step KYC & Live Helpline:** Supports NID, Passport, and Driving Licence with client-side image compression, rejection reason feedback, real-time Helpline chat, 24h TTL archive, and AI sentiment auto-rating.
 ---
 
-## 📂 Complete Project Folder Structure
+## 🚀 Core Platform Capabilities
+
+### 🛒 Multi-Currency Storefront & Instant Digital Delivery
+- **Dynamic Currency Engine:** Seamless real-time switching between **USD (\$)** and **BDT (৳)** across product catalogs, carts, and checkout flows.
+- **Payment Gateway Integration:** Production-ready checkout architecture integrated with **SSLCommerz** (Cards, Mobile Banking) and extensible for **Stripe / PayPal**.
+- **Automated PDF Invoicing:** Instant generation of downloadable, itemized tax/purchase receipts upon order confirmation.
+
+### 🛡️ Enterprise Security & Authentication
+- **Dual-Mode Google OAuth 2.0:** Seamless one-click sign-in engineered to work natively on both **Web Browsers** and **Capacitor Android WebView** (`@capgo/capacitor-social-login`).
+- **6-Digit Email OTP Verification:** Automated email verification workflow for secure account onboarding and password recovery.
+- **Single-Device JWT Session Lock:** Backend session validation prevents unauthorized concurrent logins while ensuring uninterrupted checkout flows.
+- **Strict CORS & Role-Based Firewall:** Whitelisted origin protection and dedicated `AdminRoute` guards protecting sensitive executive endpoints.
+
+### 📊 Executive Admin Command Center (`/admin`)
+- **Real-Time Revenue Analytics:** Interactive financial dashboards tracking total sales, order volume, and conversion trends.
+- **Order & Fulfillment Management:** End-to-end order lifecycle tracking with one-click **CSV Financial Report Exports**.
+- **KYC Verification & Live Support:** Built-in customer identity verification workflow and real-time helpline chat management.
+
+### 📱 Cross-Platform Mobile App Architecture (`com.gobalshop.app`)
+- **Native Android Wrapper:** Powered by **Capacitor**, syncing the responsive React frontend directly with native Android APIs and live cloud endpoints.
+- **Native UX Polish:** Custom scroll-restoration management (`ScrollToTop`), native splash screen, custom app icon, and Play Store `.aab` readiness.
+
+### 🔍 Technical SEO & Legal Governance
+- **Search Engine Ready:** Verified on **Google Search Console** with dynamic meta tags (`react-helmet-async`), JSON-LD structured data, `sitemap.xml`, and `robots.txt`.
+- **Built-In Compliance:** Dedicated modules for **Terms of Service**, **Privacy Policy**, **Refund & SLA Matrix**, and **AML Policy**.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies Used |
+| :--- | :--- |
+| **Frontend** | React.js, Vite, Tailwind CSS, React Router DOM, Axios, React Helmet Async |
+| **Backend** | Node.js, Express.js, RESTful API Architecture, JWT, Bcryptjs |
+| **Database** | MongoDB Atlas, Mongoose ODM (with automated TTL index cleanup) |
+| **Mobile App** | Capacitor 9, Android Studio, `@capgo/capacitor-social-login` |
+| **Cloud & DevOps** | Vercel (Global Edge CDN), Render (24/7 Cloud Server), UptimeRobot Monitoring |
+
+---
+
+## 🏗️ System Architecture
 
 ```text
-root/
-├── README.md
-├── CLIENT_OVERVIEW.md
-├── server/
-│   ├── .env
-│   ├── server.js
-│   ├── middleware/ (authMiddleware.js, securityFirewall.js)
-│   ├── models/ (User.js, Product.js, Order.js, Coupon.js, Message.js, SupportRating.js)
-│   ├── routes/ (userRoutes.js, productRoutes.js, paymentRoutes.js, couponRoutes.js, chatRoutes.js)
-│   └── utils/ (sendEmail.js)
-└── client/
-    ├── .env
-    ├── vercel.json
-    ├── index.html
-    ├── public/ (logo.png, robots.txt, sitemap.xml, _redirects)
-    └── src/
-        ├── App.jsx, main.jsx
-        ├── context/ (AppContext.jsx)
-        ├── data/ (defaultServices.js, servicesData.js, digitalData.js, legalData.js, ourServicesData.js)
-        ├── utils/ (api.js, contactLinks.js, checkoutHelper.js, analyticsHelper.js, exportCsvHelper.js, generateInvoice.js, useSeo.js)
-        ├── components/ (Navbar, Footer, Hero, SocialIcons, ToastNotification, ConfirmModal, FaqSection, ServiceWorkflowSection, ServiceCheckoutBox, AdminTabNav, AdminAnalyticsPanel, AdminOrdersList, AdminProducts, AdminCoupons, AdminBanners, AdminReviews, AdminKycList, AdminHelplineChat, AdminOwnerPanel, LiveHelplineChat, analytics/, checkout/, chat/, home/, kyc/, orders/, owner/, profile/)
-        └── pages/ (Services, ServiceDetails, DigitalProducts, DigitalProductDetails, AboutUs, CartAndCheckout, OrderTracking, UserProfile, AdminDashboard, LegalPage, ServiceOverviewPage, Login, Register, ForgotPassword, NotFound)
+gobalshop/
+├── client/                     # React + Vite Frontend & Capacitor Mobile Wrapper
+│   ├── android/                # Native Android Studio Project (com.gobalshop.app)
+│   ├── public/                 # SEO Assets (sitemap.xml, robots.txt, static icons)
+│   └── src/
+│       ├── components/         # Reusable UI, Navbar, Footer, LiveChat, ScrollToTop
+│       ├── context/            # Global App, Auth & Currency State Management
+│       ├── data/               # Structured Catalog & Fallback Asset Handlers
+│       ├── pages/              # Storefront, Checkout, AdminDashboard, Legal, Auth
+│       └── utils/              # Configured Axios Interceptors & SEO Helpers
+├── server/                     # Node.js + Express REST API Backend
+│   ├── config/                 # MongoDB Atlas Connection & Environment Setup
+│   ├── controllers/            # Business Logic (Orders, Auth, Payments, KYC, Admin)
+│   ├── middleware/             # JWT Verification, Session Lock & Admin Guards
+│   ├── models/                 # Mongoose Schemas (User, Order, Product, Review, KYC)
+│   └── routes/                 # Modular REST API Endpoints
+├── AI_BLUEPRINT.md             # Technical Architecture Reference
+├── CLIENT_OVERVIEW.md          # Executive Handover Summary
+└── README.md                   # Project Documentation
 ```
 
 ---
 
-## ⚙️ Production & Cloud Environment Setup (24/7 Live Hosting)
+## ⚡ Local Development Setup
 
-### 1. Backend Environment (`server/.env`)
+### 1. Clone the Repository
+```bash
+git clone (https://github.com/FreelancerRahmatullah/gobalshop-platform.git)
+cd gobalshop
+```
+
+### 2. Backend Setup (`server/`)
+```bash
+cd server
+npm install
+```
+Create a `.env` file inside `server/` with your credentials:
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret_key
-OWNER_EMAIL=your_master_owner_email@gmail.com
-GOOGLE_CLIENT_ID=your_google_oauth_client_https://googleusercontent.com
-GMAIL_WEBHOOK_URL=https://google.com
-EMAIL_USER=yourgmail@gmail.com
-EMAIL_PASS=your_16_digit_google_app_password
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_super_secret_jwt_key
+FRONTEND_URL=http://localhost:5173
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
 STORE_ID=your_sslcommerz_store_id
 STORE_PASSWD=your_sslcommerz_store_password
 IS_LIVE=false
-BACKEND_URL=https://onrender.com
-FRONTEND_URL=https://vercel.app
+```
+Start the backend server:
+```bash
+npm run dev
 ```
 
-### 2. Frontend Environment (`client/.env`)
-```env
-VITE_API_URL=https://onrender.com
-VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_https://googleusercontent.com
+### 3. Frontend Setup (`client/`)
+```bash
+cd ../client
+npm install
+npm run dev
 ```
----
 
-## 📱 Mobile App Architecture & Build Guide (Capacitor Android/iOS)
-
-This repository includes a native mobile app wrapper configured via **Capacitor (`com.gobalshop.app`)** inside `client/android/`, connected directly to the live Render backend (`https://onrender.com`).
-
-### 1. Key Mobile App Files & Plugins
-- **Config:** `client/capacitor.config.json` (`appId: "com.gobalshop.app"`, `appName: "GobalShop"`, `webDir: "dist"`).
-- **Native Google Sign-In:** Uses `@capgo/capacitor-social-login` inside `client/src/pages/Login.jsx` (automatically switches between Web OAuth and Native Mobile Google Sign-In via `Capacitor.isNativePlatform()`).
-- **API & Auto-Logout:** `client/src/utils/api.js` enforces the live Render `/api` endpoint and auto-clears expired `401` tokens.
-- **CORS Allowed Mobile Origins (`server/server.js`):** `http://localhost`, `https://localhost`, `capacitor://localhost`.
-
-### 2. How to Rebuild `.apk` After Any Code Change
-Whenever frontend (`client/src/`) code is updated, run these commands inside `client/` and rebuild in **Android Studio**:
+### 4. Build & Sync Native Android App
 ```bash
 cd client
 npm run build
 npx cap sync android
 ```
-Then open `client/android` in **Android Studio** → click **Build → Generate App Bundles or APKs → Generate APKs** → locate output at `client/android/app/build/outputs/apk/debug/app-debug.apk`.
+Open `client/android` in **Android Studio** and select **Build → Generate App Bundles or APKs → Generate APKs**.
 
 ---
 
-## 🌍 Custom Domain & 24/7 Free Hosting Checklist (No Paid Hosting Needed)
-1. **Domain DNS & Vercel:** Add custom domain in **Vercel → Settings → Domains** and point `A` (`76.76.21.21`) & `CNAME` (`https://vercel-dns.com`) records from domain registrar.
-2. **Backend & OAuth:** Update `FRONTEND_URL` in Render, add custom domain to `allowedOrigins` in `server/server.js`, and add domain to **Google Cloud Console → Authorized JavaScript origins**.
-3. **Keep Render Awake 24/7:** Add `https://onrender.com` to **UptimeRobot** (5-minute ping) so the free backend never sleeps.
+## 👨‍💻 Author & Engineering Contact
+
+**Rahmatullah** — *Full-Stack MERN Web & Cross-Platform Mobile App Developer*
+- **Specialties:** Full-Stack Web Applications, SaaS Dashboards, Payment Gateways (Stripe / SSLCommerz / Paddle), React-to-Android App Conversion, Cloud Deployment.
+- **Live Platform:** (https://gobalshop-platform.vercel.app/)
+
+---
+
+<div align="center">
+  <sub>Engineered with clean architecture, security, and scalability in mind.</sub>
+</div>
